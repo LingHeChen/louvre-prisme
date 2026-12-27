@@ -2,7 +2,7 @@ entry = "src/main.luau"
 
 [package]
 name = "Prisme"
-version = "0.2.0"
+version = "0.2.1"
 identifier = "org.louvre-ui.prisme"
 assets = ["assets/outremer.png", "assets/grenat.png", "assets/malachite.png", "assets/prisme.svg", "assets/prisme-inverse.svg"]
 

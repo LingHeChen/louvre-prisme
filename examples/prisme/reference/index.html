@@ -21,6 +21,7 @@
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.2"/><path d="m15.2 15.2 6.2 6.2"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h13v13H8zM5 16H3V3h13v2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6-6M7.6 9.7l-3.5 3.5a4.7 4.7 0 0 0 6.7 6.7l3.5-3.5M9.7 7.6l3.5-3.5a4.7 4.7 0 0 1 6.7 6.7l-3.5 3.5"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M4 20 20 4m-15 0h15v15"/></symbol>
 </svg>
 <a class="skip" href="#collection">跳到组件图录</a>
@@ -65,16 +66,18 @@
   <section id="collection" class="chapter">
     <div class="section-bar">
       <h2>组件图录<sup id="total">@@COUNT@@</sup></h2>
-      <label class="filter">
-        <svg class="ic"><use href="#i-search"/></svg>
-        <input id="query" type="search" aria-label="搜索组件" placeholder="搜索组件" autocomplete="off" spellcheck="false">
-        <kbd>/</kbd>
-      </label>
+      <div class="filter" role="search" aria-label="组件图录">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="query" type="search" aria-label="搜索组件或属性" placeholder="组件名或属性" aria-keyshortcuts="/" aria-controls="shelf" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <kbd aria-hidden="true">/</kbd>
+        <button class="clear-search" id="reset-query" aria-label="清空关键词" hidden><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
     </div>
     <div id="categories" class="categories" role="group" aria-label="按用途筛选"></div>
+    <div class="sr" id="result-count" role="status" aria-atomic="true"></div>
     <div id="load-error" role="alert" hidden></div>
     <div id="shelf" aria-busy="true"></div>
-    <div id="empty" hidden>没有匹配的组件。<button class="minor" id="clear">清除筛选</button></div>
+    <div id="empty" hidden><p>没有匹配的组件</p><button class="minor" id="clear">清除筛选</button></div>
     <button id="expand" class="btn outline">显示全部 @@COUNT@@ 个组件</button>
     <p class="note">预览由 Luau 运行，浏览器负责绘制。打开代码可下载完整脚本，在桌面查看 GPUI 实际效果。</p>
   </section>
@@ -152,9 +155,11 @@ louvre run examples/studio</code></pre>
 </footer>
 <dialog id="detail" aria-labelledby="component-title">
   <div class="drawer">
-    <div class="drawer-title"><span id="place"></span><button class="round" aria-label="关闭" data-close><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="drawer-title"><span id="place"></span>
+      <button class="minor" id="share" title="复制组件链接"><svg class="ic"><use href="#i-link"/></svg>复制链接</button>
+      <button class="round" aria-label="关闭" data-close><svg class="ic"><use href="#i-close"/></svg></button></div>
     <div class="drawer-body">
-      <h2 id="component-title"></h2>
+      <h2 id="component-title" aria-live="polite"></h2>
       <p id="description"></p>
       <div id="stage"></div>
       <p class="props" id="props"></p>

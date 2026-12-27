@@ -32,6 +32,120 @@ def limit_requests(page, url, errors):
     return requests
 
 
+def check_search(page, name, engine):
+    """One stable focus surface, including when the preview moves into a modal."""
+    editor = page.locator(f'[data-handle="{name}"]')
+    frame = page.locator(f'[data-handle="{name}.search-frame"]')
+    clear = page.locator(f'[data-handle="{name}.clear"]')
+    expect(editor).to_have_attribute("role", "searchbox")
+    frame.evaluate("el => el.scrollIntoView({block:'center'})")
+    box = frame.bounding_box()
+    frame.click(position={"x": 16, "y": 20})  # click the glyph, not the editor
+    expect(editor).to_be_focused()
+    assert editor.evaluate("""n => {
+        const child=getComputedStyle(n), parent=getComputedStyle(n.parentElement);
+        return child.outlineStyle==='none' && child.boxShadow==='none' && !parseFloat(child.borderWidth)
+            && parent.boxShadow!=='none' && parent.borderColor!==parent.backgroundColor
+            && n.parentElement.matches(':focus-within');
+    }"""), name
+    assert frame.bounding_box() == box, name
+    if engine == "chromium" and name == "query":
+        # Chromium's IME path issues real composition events. A draft must not
+        # reach Luau, clear the current selection or submit the search early.
+        session = page.context.new_cdp_session(page)
+        session.send("Input.imeSetComposition", {"text": "shi", "selectionStart": 3, "selectionEnd": 3})
+        expect(editor).to_have_value("shi")
+        expect(clear).to_be_disabled()
+        session.send("Input.insertText", {"text": "石膏像"})
+        session.detach()
+        expect(editor).to_have_value("石膏像")
+    else:
+        editor.fill("雕塑")
+    expect(clear).to_be_enabled()
+    assert frame.bounding_box() == box, name
+    clear.click()
+    expect(editor).to_be_focused()
+    expect(editor).to_have_value("")
+    expect(clear).to_be_disabled()
+    editor.fill("画廊")
+    expect(clear).to_be_enabled()
+    clear.press("Enter")
+    expect(editor).to_be_focused()
+    expect(editor).to_have_value("")
+    # Clear before the worker has time to enable the action, then type again.
+    editor.evaluate("""n => {
+        n.value='墨'; n.dispatchEvent(new Event('input',{bubbles:true}));
+        n.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+        n.value='水墨'; n.dispatchEvent(new Event('input',{bubbles:true}));
+    }""")
+    expect(clear).to_be_enabled()
+    expect(editor).to_have_value("水墨")
+    editor.press("Escape")
+    expect(editor).to_be_focused()
+    expect(editor).to_have_value("")
+    expect(clear).to_be_disabled()
+    editor.blur()
+    expect(frame).to_have_css("box-shadow", "none")
+
+
+def check_catalog(page, engine):
+    target = page.locator
+    query = target("#query")
+    forms = target("#categories button").nth(2)
+    forms.click()
+    expect(page).to_have_url(re.compile(r"#collection/forms$"))
+    expect(target(".tile:visible")).to_have_count(9)
+    forms.press("ArrowRight")
+    expect(target("#categories button").nth(3)).to_have_attribute("aria-pressed", "true")
+    page.keyboard.press("ArrowLeft")
+    expect(forms).to_be_focused()
+    page.keyboard.press("/")
+    expect(query).to_be_focused()
+    query.fill("Search  clearable")
+    expect(target(".tile:visible")).to_have_count(1)
+    query.press("Enter")
+    expect(target("#detail")).to_be_visible()
+    expect(page).to_have_url(re.compile(r"#component/Search$"))
+    page.click("#share")
+    link = page.evaluate("window.testCopy")
+    assert link.startswith(("http://", "https://")) and link.endswith("#component/Search"), link
+    check_search(page, "query", engine)
+    expect(target("#detail")).to_be_visible()  # Escape cleared the field first
+    target("#stage input").fill("保留输入")
+    expect(target('#stage [data-handle="query.clear"]')).to_be_enabled()
+    page.go_back()
+    expect(target("#detail")).to_be_hidden()
+    expect(query).to_be_focused()
+    expect(query).to_have_value("Search  clearable")
+    expect(target('[data-name="Search"] input')).to_have_value("保留输入")
+    page.go_forward()
+    expect(target("#detail")).to_be_visible()
+    expect(target("#stage input")).to_have_value("保留输入")
+    page.keyboard.press("Escape")
+    expect(target("#detail")).to_be_hidden()
+    expect(page).to_have_url(re.compile(r"#collection/forms$"))
+    page.click("#reset-query")
+    expect(query).to_be_focused()
+    expect(query).to_have_value("")
+    expect(target(".tile:visible")).to_have_count(9)
+    query.fill("Stepper")
+    expect(target("#empty")).to_be_visible()
+    page.click("#clear")
+    expect(query).to_have_value("Stepper")
+    expect(target('[data-name="Stepper"]')).to_be_visible()
+    query.press("Escape")
+    expect(query).to_be_focused()
+    expect(query).to_have_value("")
+    # A copied link should work even with no previous click in this tab.
+    page.evaluate("location.hash='#component/CommandPalette'")
+    expect(target("#component-title")).to_contain_text("CommandPalette")
+    check_search(page, "cmd.search", engine)
+    page.click("#detail [data-close]")
+    expect(target("#detail")).to_be_hidden()
+    expect(page).to_have_url(re.compile(r"#collection/navigation$"))
+    page.click("#categories button:first-child")
+
+
 def touch_test(browser, url, engine):
     # Use browser touch events and hit testing as well as DOM actions in the iOS probe.
     page = browser.new_page(has_touch=True, is_mobile=True, reduced_motion="reduce",
@@ -66,6 +180,16 @@ def touch_test(browser, url, engine):
             rect = button.bounding_box()
             assert min(rect["width"], rect["height"]) >= 43.99, rect
 
+    search = page.locator('[data-handle="query"]')
+    page.locator(".tile[data-name=Search] .search-frame").tap(position={"x": 15, "y": 18})
+    expect(search).to_be_focused()
+    search.fill("群青")
+    clear = page.locator('[data-handle="query.clear"]')
+    expect(clear).to_be_enabled()
+    clear.tap()
+    expect(search).to_have_value("")
+    expect(search).to_be_focused()
+    search.blur()
     frame("phone")
     item("room.2").tap()
     item("save").tap()
@@ -138,7 +262,8 @@ def verify(engine, page_url, recipes, downloads):
         expect(target(".tile .demo > [data-kind]")).to_have_count(len(recipes))
         page.click("#expand")
         expect(target(".tile:visible")).to_have_count(len(recipes))
-        for width in (1440, 1024, 936, 820, 780, 640, 414, 360, 320):
+        widths = (1512, 1440, 1301, 1121, 1024, 961, 936, 820, 781, 780, 640, 636, 414, 390, 360, 320)
+        for width in widths:
             page.set_viewport_size({"width": width, "height": 860})
             page.wait_for_function("""() => {
                 const root = document.querySelector('#pocket-view > div');
@@ -147,8 +272,13 @@ def verify(engine, page_url, recipes, downloads):
             }""")
             overflow = page.evaluate("""() => {
                 const tiles = [...document.querySelectorAll('.tile,.categories,.bar,.filter,.steps,.palette-section,.terminal,.pocket-plate,.responsive-show')];
-                return [document.documentElement,...tiles].filter(n=>n.scrollWidth>n.clientWidth+1)
+                const overflow = [document.documentElement,...tiles].filter(n=>n.scrollWidth>n.clientWidth+1)
                     .map(n=>[n.className||n.tagName,n.scrollWidth,n.clientWidth]);
+                const input=document.querySelector('#query'), ctx=document.createElement('canvas').getContext('2d');
+                ctx.font=getComputedStyle(input).font;
+                const text=ctx.measureText(input.placeholder).width;
+                if (text>input.clientWidth+1) overflow.push(['placeholder',text,input.clientWidth]);
+                return overflow;
             }""")
             assert not overflow, (width, overflow)
         page.set_viewport_size({"width": 1270, "height": 830})
@@ -156,6 +286,23 @@ def verify(engine, page_url, recipes, downloads):
         def handle(name):
             return target('[data-handle="' + name + '"]')
 
+        # Shift+Tab can place a focused control behind a sticky category bar.
+        handle("guide").evaluate("""n => {
+            const bar=document.querySelector('header').offsetHeight;
+            window.scrollBy(0,n.getBoundingClientRect().top - bar - 16);
+        }""")
+        target('[data-name="TabBar"] .tile-title').evaluate("n=>n.focus({preventScroll:true})")
+        page.keyboard.press("Shift+Tab")
+        # WebKit on macOS may restrict Tab to text controls. Option+Tab
+        # includes buttons without changing the user's keyboard preferences.
+        if engine.name == "webkit" and sys.platform == "darwin" and handle("query").evaluate("n=>n===document.activeElement"):
+            target('[data-name="TabBar"] .tile-title').evaluate("n=>n.focus({preventScroll:true})")
+            page.keyboard.press("Alt+Shift+Tab")
+        expect(handle("guide")).to_be_focused()
+        assert handle("guide").evaluate("""el=>{
+            const rect=el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+        }""")
         handle("join").click()
         expect(handle("join")).to_contain_text("1")
         assert page.evaluate("updates.some(ids => ids.length === 1 && ids[0] === 'demo.Button')")
@@ -167,11 +314,25 @@ def verify(engine, page_url, recipes, downloads):
         expect(handle("guide")).to_have_attribute("aria-checked", "false")
         handle("calendar").click()
         expect(handle("calendar")).to_have_attribute("aria-checked", "false")
-        handle("query").fill("群青与大理石")
-        expect(handle("query.clear")).to_be_enabled()
-        handle("query.clear").click()
-        expect(handle("query")).to_have_value("")
+        check_search(page, "query", engine.name)
+        check_search(page, "cmd.search", engine.name)
+        for field in ("name", "notes", "tags.input", "quota.input"):
+            handle(field).focus()
+            assert handle(field).evaluate("""el=>getComputedStyle(el).boxShadow!=='none'
+                && getComputedStyle(el).outlineStyle==='none'"""), field
+        handle("language.zh").press("ArrowRight")
+        expect(handle("language.fr")).to_be_focused()
+        handle("language.fr").press("Space")
+        expect(handle("language.fr")).to_have_attribute("aria-pressed", "true")
         handle("notes").fill("多行\nLuau")
+        handle("room").press("ArrowDown")
+        expect(handle("room")).to_have_attribute("aria-expanded", "true")
+        expect(handle("room.item.sculpture")).to_be_focused()
+        page.keyboard.press("ArrowDown")
+        expect(handle("room.item.painting")).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(handle("room")).to_be_focused()
+        expect(handle("room")).to_have_attribute("aria-expanded", "false")
         handle("room").click()
         expect(handle("room.item.craft")).to_be_disabled()
         handle("room.item.painting").click()
@@ -194,11 +355,17 @@ def verify(engine, page_url, recipes, downloads):
         handle("tags.input").press("Enter")
         expect(handle("tags.remove.3")).to_be_visible()
         handle("rename.edit").click()
+        expect(handle("rename.input")).to_be_focused()
         handle("rename.input").fill("夜色")
         handle("rename.input").press("Enter")
         expect(target("[data-name=InlineEdit] .demo")).to_contain_text("夜色")
         handle("rename.edit").click()
         handle("rename.input").fill("草稿")
+        handle("rename.input").press("Escape")
+        expect(handle("rename.edit")).to_be_focused()
+        expect(target("[data-name=InlineEdit] .demo")).to_contain_text("夜色")
+        handle("rename.edit").click()
+        handle("rename.input").fill("撤回")
         handle("rename.cancel").click()
         expect(target("[data-name=InlineEdit] .demo")).to_contain_text("夜色")
         handle("show.sort").click()
@@ -234,6 +401,7 @@ def verify(engine, page_url, recipes, downloads):
         expect(handle("join")).to_contain_text("1")
         page.click("[data-token=accent]")
         assert page.evaluate("window.testCopy") == "#FFA5B2"
+        check_catalog(page, engine.name)
         target("#query").fill("未收录的控件")
         expect(target("#empty")).to_be_visible()
         page.click("#clear")
@@ -294,7 +462,7 @@ def verify(engine, page_url, recipes, downloads):
         assert entry.decode() == prelude % ("grenat","dark") + recipes["Stepper"] + epilogue
         assert not errors, errors
         mode = "offline" if local else "served"
-        print(f"{engine.name} passed {mode}: 9 widths, incremental updates, mobile navigation, Git + release + offline install, {len(recipes)} sources, 5 downloads")
+        print(f"{engine.name} passed {mode}: {len(widths)} widths, grouped focus, clear, keyboard, deep links, incremental updates, mobile navigation, Git + release + offline install, {len(recipes)} sources, 5 downloads")
         if engine.name != "firefox":
             touch_test(browser, page_url, engine.name)
     finally:

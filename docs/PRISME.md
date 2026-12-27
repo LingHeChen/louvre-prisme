@@ -1,4 +1,4 @@
-# Prisme 0.2.0 · 开发与验证
+# Prisme 0.2.1 · 开发与验证
 
 [交互图录](https://linghechen.github.io/louvre-prisme/) · [组件 API](../packages/prisme/README.md) · [类型声明](../packages/prisme/types.luau) · [60 个入口脚本](COMPONENTS.md) · [许可](../LICENSE)
 
@@ -7,15 +7,15 @@
 在项目目录中用 [Louvre CLI 0.5.0](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.5.0) 从 GitHub 按标签安装。
 
 ```sh
-louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --source
+louvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --source
 ```
 
-也可用 `--prebuilt` 取代 `--source`，从同一版 GitHub Release 下载可移植的 `.lvpk`。拿到离线文件后，放在项目根目录并执行 `louvre add prisme --path ./prisme-0.2.0.lvpk`。只需选择一种来源。保存 `louvre.toml` 和 `louvre.lock`，用 `louvre sync --locked` 复现。
+也可用 `--prebuilt` 取代 `--source`，从同一版 GitHub Release 下载可移植的 `.lvpk`。拿到离线文件后，放在项目根目录并执行 `louvre add prisme --path ./prisme-0.2.1.lvpk`。只需选择一种来源。保存 `louvre.toml` 和 `louvre.lock`，用 `louvre sync --locked` 复现。
 
 如果习惯把 GitHub 仓库路径作为包名，下面这条也是源码安装命令。显式写上 `packages/prisme` 可以让 CLI 推断出正确的导入名 `prisme`。
 
 ```sh
-louvre add github.com/LingHeChen/louvre-prisme/packages/prisme@v0.2.0 --source
+louvre add github.com/LingHeChen/louvre-prisme/packages/prisme@v0.2.1 --source
 ```
 
 GitHub 源码模式会固定版本标签、提交、源码树摘要和包摘要。发行包模式记录具体资产。GitHub 依赖依靠项目内的 `.louvre` 目录做离线同步。新检出或移除缓存后需要先联网执行 `louvre sync --locked`，或提前保留离线包并使用本地路径。
@@ -38,7 +38,7 @@ louvre run examples/prisme
 ![展厅中的群青主题](prisme/gallery.png)
 
 - **展厅**有三幅为图录制作的生成图像。切换作品也会改变主题，保留已输入的内容和选项。大幅图片仅供示例应用使用。
-- **组件库**支持按中英文名或类别筛选。回车打开第一项，复制的完整脚本包含导入、当前主题和窗口入口。示例源码和导出代码都来自 [samples.luau](../examples/prisme/src/samples.luau)。
+- **组件库**支持按中英文名、类别或示例列出的属性筛选。用空格分隔多个关键词，例如 `search clearable`。回车打开第一项，复制的完整脚本包含导入、当前主题和窗口入口。示例源码和导出代码都来自 [samples.luau](../examples/prisme/src/samples.luau)。
 - **设计规范**列出主题色值、48 个矢量图标及 9 种文字角色。`P.Facet` 通过画布指令绘制。
 - **预约示例**把选择、输入、计数与提交反馈组合成一次参观预约。
 - **使用指南**提供从 GitHub 安装、复制起始脚本、开发和打包的命令。
@@ -71,6 +71,19 @@ python3 scripts/check_prisme.py --types --ecosystem --inspect-cli "$LOUVRE_INSPE
 
 事件覆盖布局断点、越界、重复选项、闰年、跨午夜、标签去重、编辑保存与取消、键盘退格、预约、展厅切页、工作台撤销重做和查询。开发版跑原生表格事件，0.5.0 跑分页列表。单独的桌面截图只用于视觉核对。
 
+## 在网页图录里试用组件
+
+[选择与表单](https://linghechen.github.io/louvre-prisme/#collection/forms) 可以直接打开这组示例。点击卡片标题或代码图标即可查看脚本。抽屉和卡片复用同一个预览，关闭抽屉后仍能继续编辑。点击“复制链接”可分享单个组件，例如 [Search](https://linghechen.github.io/louvre-prisme/#component/Search)。从离线版复制的链接也指向公开图录，不含本地路径、关键词或预览里的输入。
+
+| 位置 | 键盘操作 |
+|---|---|
+| 图录 | `/` 定位到搜索栏，回车打开首条结果。分类按钮用左右方向键切换，可按 Home 或 End 跳到两端。 |
+| 搜索框 | Esc 清空内容，焦点留在搜索框内。输入法合成结束时再把文字交给 Luau。 |
+| 下拉选择 | 上下方向键展开并移动焦点，回车选定，Esc 收起。方向键跳过禁用项。 |
+| 代码抽屉 | 在抽屉工具栏按左右方向键切换组件。Esc 关闭，浏览器的后退和前进也可返回图录与详情。 |
+
+网页给整个搜索框绘制焦点边框。Louvre 0.5.0 的 GPUI 输入控件独立处理焦点，原生搜索框保持一条外边框，用主题色光标和选区指示输入状态。
+
 ## 构建离线网页和发行文件
 
 ```sh
@@ -93,7 +106,7 @@ python3 -m playwright install chromium webkit firefox
 python3 scripts/check_prisme_reference.py --browser chromium --browser webkit --browser firefox
 ```
 
-单文件测试阻断外部网络请求。使用 `--site-url http://127.0.0.1:8000/` 也能检查托管版本，此时只允许加载站点目录内的资源，并检查未选中的主题图片是否延迟下载。两种测试都覆盖 320 至 1440 像素的 9 种宽度、编辑与导航、主题保持、三种安装命令、60 个源码面板和 5 项下载。复制测试通过模拟剪贴板核对文本。组件源代码、主题和离线包会再与仓库文件逐项比对。
+单文件测试阻断外部网络请求。使用 `--site-url http://127.0.0.1:8000/` 也能检查托管版本，此时只允许加载站点目录内的资源，并检查未选中的主题图片是否延迟下载。两种测试都覆盖 320 至 1512 像素的 16 种宽度、搜索框焦点与清空、键盘导航、组件直达链接、主题保持、三种安装命令、60 个源码面板和 5 项下载。Chromium 另外通过浏览器的 IME 接口验证组合输入与提交。复制测试通过模拟剪贴板核对文本。组件源代码、主题和离线包会再与仓库文件逐项比对。
 
 ## iOS 验证边界
 
@@ -105,6 +118,6 @@ python3 scripts/check_prisme_ios.py dist/prisme/Prisme.html
 python3 scripts/check_prisme_ios.py dist/prisme/Prisme.html --model iPhone-SE-3rd-generation --model iPhone-17-Pro-Max
 ```
 
-iPhone 17 覆盖竖屏、横屏和恢复，iPad mini 覆盖宽栏、390 点窄栏和恢复。测试在 WKWebView 中触发页面交互，检查布局切换前后的收藏、时间和主题，记录安全区、按钮目标和截图。iPad 的窄栏由宿主缩小网页容器模拟。输出位于 `target/ios-prisme`。用 main 分支的脚本检查已发布的 HTML 时，截图前还会等到页面在吸顶栏下方连续稳定，避免冷启动的异步滚动影响截图。
+iPhone 17 覆盖竖屏、横屏和恢复，iPad mini 覆盖宽栏、390 点窄栏和恢复。测试在 WKWebView 中触发页面交互，检查搜索框聚焦与清除，以及布局切换前后的收藏、时间和主题，记录安全区、按钮目标和截图。iPad 的窄栏由宿主缩小网页容器模拟。输出位于 `target/ios-prisme`。用 main 分支的脚本检查已发布的 HTML 时，截图前还会等到页面在吸顶栏下方连续稳定，避免冷启动的异步滚动影响截图。
 
 当前范围包含安全区处理、最低 44 点的移动导览按钮、短屏滚动和明暗主题。Louvre UI 0.5.0 尚无原生 iOS 宿主或 IPA 构建目标。系统动态字体、VoiceOver、手势返回、系统弹层和真机触控仍待验证。

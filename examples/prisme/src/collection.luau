@@ -144,8 +144,15 @@ local function matched():{number}
     local q=string.lower(M.filter:get()):match("^%s*(.-)%s*$") or ""
     local result:{number}={}
     for i,item in ipairs(catalog) do
-        local haystack=string.lower(item.key.." "..item.title.." "..groups[item.group])
-        if string.find(haystack,q,1,true) then table.insert(result,i) end
+        local haystack=string.lower(item.key.." "..item.title.." "..groups[item.group].." "..item.props)
+        local matches=true
+        for word in string.gmatch(q,"%S+") do
+            if not string.find(haystack,word,1,true) then
+                matches=false
+                break
+            end
+        end
+        if matches then table.insert(result,i) end
     end
     return result
 end
@@ -190,7 +197,7 @@ local function rail(w:number, compact:boolean):ui.Node
         return ui.Scroll(entries)
     end
     return M.column(w,14,{
-        P.Search{id="filter",width=w,model=M.filter,placeholder="搜索组件名称",
+        P.Search{id="filter",width=w,model=M.filter,placeholder="搜索组件或属性",
             onSubmit=function()
                 local index=matched()[1]
                 if index then selectEntry(index) end

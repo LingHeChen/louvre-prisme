@@ -11,10 +11,10 @@
 ```sh
 louvre new prisme-demo
 cd prisme-demo
-louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --source
+louvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --source
 ```
 
-只下载 GitHub 发行包时，把 `--source` 换成 `--prebuilt`。如果已有 [组件包文件](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.0/prisme-0.2.0.lvpk)，把它放在项目根目录，改用 `louvre add prisme --path ./prisme-0.2.0.lvpk`。`--path` 按项目目录解析。在团队项目里保留 `louvre.toml`、`louvre.lock` 及对应依赖来源。
+只下载 GitHub 发行包时，把 `--source` 换成 `--prebuilt`。如果已有 [组件包文件](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.1/prisme-0.2.1.lvpk)，把它放在项目根目录，改用 `louvre add prisme --path ./prisme-0.2.1.lvpk`。`--path` 按项目目录解析。在团队项目里保留 `louvre.toml`、`louvre.lock` 及对应依赖来源。
 
 把 `src/main.luau` 替换为下面的入口，运行 `louvre dev .`。
 
@@ -94,7 +94,8 @@ return ui.app{title="Prisme", width=480, height=320,
 ## 状态约定
 
 - 在初始化阶段创建 `ui.state`，通过 `model` 传入。`ui.binding` 用于只读属性。不要在渲染或绑定函数内写状态。事件回调中的 `onChange(value)` 能读到已经更新的值。
-- 给交互控件提供稳定的 `id`。组合控件用点号派生子 ID，如 `people.plus`、`section.map`、`room.item.painting` 和 `query.clear`。页面中要避免重名。
+- 给交互控件提供稳定的 `id`。组合控件用点号派生子 ID，如 `people.plus`、`section.map`、`room.item.painting` 和 `query.clear`。`Search` 和 `Select` 的容器分别使用 `<id>.search-frame` 和 `<id>.select-frame`，页面中要避免重名。
+- [`Search`](https://linghechen.github.io/louvre-prisme/#component/Search) 由容器统一绘制边框，`model` 保存查询词。设置 `clearable=false` 隐藏清除操作，`clearLabel` 用于指定清除按钮的无障碍名称。`onChange` 同时处理文字编辑与点击清除。
 - `Select` 在布局内展开。父容器应预留空间或可滚动。`expanded` 独立于当前选项，外部随时可以收起列表。
 - `P.Card{...}`、`P.Disclosure{...}` 的数字索引位置接收节点。控件沿用原生输入、焦点及禁用行为。`P.IconButton` 要有能描述动作的 `label`。
 - `P.Button` 与 `P.IconButton` 可用 `sm`、`md`、`lg` 三档。外观为 `primary`、`ink`、`outline`、`soft`、`quiet`、`danger`。`Badge` 与 `Notice` 的 `tone` 有 `accent`、`neutral`、`success`、`warning`、`danger`。

@@ -55,6 +55,15 @@ final class BookProbe: UIViewController, WKNavigationDelegate {
             do {
                 let js = try String(contentsOf:Bundle.main.url(forResource:"probe",withExtension:"js")!,
                                     encoding:.utf8)
+                // Focus the search synchronously from the host after the worker
+                // is ready. A delayed, scripted click can lose activation on iOS.
+                for _ in 0..<200 {
+                    let ready = try await web.evaluateJavaScript("!!document.querySelector('[data-handle=\"query.search-frame\"]')")
+                    if ready as? Bool == true { break }
+                    try await Task.sleep(nanoseconds:50_000_000)
+                }
+                web.becomeFirstResponder()
+                _ = try await web.evaluateJavaScript("document.querySelector('[data-handle=\"query.search-frame\"]').click()")
                 // Windowed iPadOS can reject forced orientation updates. Exercise a
                 // narrow host column on iPad, and a real scene rotation on iPhone.
                 let pad = self.traitCollection.userInterfaceIdiom == .pad

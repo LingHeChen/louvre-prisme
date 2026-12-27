@@ -63,9 +63,9 @@ tree_sha256 = "5be4b382e1844ae759f2593602574960fdb6d3925c95280752750b7d18bd2abc"
 
 [[package]]
 name = "prisme"
-version = "0.2.0"
+version = "0.2.1"
 source = "path+../../packages/prisme"
-sha256 = "1cc2d0551ce740d8dee3e8ca34d763b7fdcc36fcb57e1d0b61a7a6dae229fc8f"
+sha256 = "b72e33ae53492aa0dcf341ff38df111cd9325ebbde3e7a0ff4907d15dd04aed3"
 
 [[package]]
 name = "query"

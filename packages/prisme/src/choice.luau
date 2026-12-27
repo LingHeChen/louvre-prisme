@@ -186,7 +186,7 @@ function Choice.Select(p:any):ui.Node
         ui.binding(function() return glyph{name=if isOpen() then "up" else "down",size=15,color="$muted"} end),
         ui.Div{style={width=12}},
     }
-    return ui.Column{style={width=w},ui.Button(trigger),ui.binding(function()
+    return ui.Column{id=base.id(p,"select-frame"),style={width=w},ui.Button(trigger),ui.binding(function()
         if isOpen() then return ui.Column{ui.Div{style={height=4}},list} end
         return ui.Div{style={height=0}}
     end)}

@@ -40,6 +40,19 @@ try {
     one('#offline').click();
     assert(one('#install-commands').textContent.includes('--path ../prisme-'),'Missing offline command');
     one('#github').click();
+    const search=id('query');
+    const frame=id('query.search-frame');
+    frame.scrollIntoView({block:'center',behavior:'instant'});
+    await until(()=>document.activeElement===search && getComputedStyle(frame).boxShadow!=='none',
+      'Group focus '+[document.activeElement?.dataset.handle,document.activeElement?.tagName,frame.className,document.hasFocus()].join('/'));
+    assert(getComputedStyle(search).outlineStyle==='none' && parseFloat(getComputedStyle(search).borderWidth)===0,
+      'Double search outline');
+    search.value='雕塑';
+    search.dispatchEvent(new Event('input',{bubbles:true}));
+    await until(()=>!id('query.clear').disabled,'No clear action');
+    id('query.clear').click();
+    await until(()=>!search.value && id('query.clear').disabled && document.activeElement===search,'Clear lost focus');
+    search.blur();
     await tap('pocket.room.2');
     await until(()=>id('pocket.save') && one('#pocket-view').textContent.includes('石与风'),'Opening room');
     await tap('pocket.save');

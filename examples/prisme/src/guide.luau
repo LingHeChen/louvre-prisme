@@ -7,7 +7,7 @@ local snippet = require("./snippets")
 
 local install = [[louvre new prisme-demo
 cd prisme-demo
-louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --source]]
+louvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --source]]
 local run = [[louvre check .
 louvre dev .]]
 local questions = {
@@ -16,7 +16,7 @@ local questions = {
     {title="怎样切换主题？",model=ui.state(false),
         text='在事件中调用 P.theme{scheme="grenat", mode="dark"}。使用 P.palette 读取配色不会改变应用。'},
     {title="怎样离线安装？",model=ui.state(false),
-        text="把 prisme-0.2.0.lvpk 放进项目目录，再运行 louvre add prisme --path prisme-0.2.0.lvpk。"},
+        text="把 prisme-0.2.1.lvpk 放进项目目录，再运行 louvre add prisme --path prisme-0.2.1.lvpk。"},
     {title="怎样生成桌面应用？",model=ui.state(false),
         text="关闭预览后运行 louvre build .，默认按当前桌面平台打包。随应用分发时请保留 MITNC-1.0 许可。"},
 }
@@ -74,7 +74,7 @@ return function(w:number):ui.Node
     })
     return M.column(w,0,{
         M.v(if wide then 30 else 20),
-        panel.heading(w,"快速开始","Prisme 0.2.0    /    Louvre UI 0.5.0    /    MITNC-1.0"),
+        panel.heading(w,"快速开始","Prisme 0.2.1    /    Louvre UI 0.5.0    /    MITNC-1.0"),
         M.v(25),
         ui.Row{gap=gap,style={width=w,wrap=true},guide,help(side)},
         M.v(36),

@@ -40,20 +40,20 @@ local view = P.Pagination{id="plates", model=page, pages=6,
     round=true, previousLabel="上一张", nextLabel="下一张"}]=],
     Field=[=[local name = ui.state("")
 local view = P.Field{id="name", title="作品名称", model=name,
-    placeholder="请输入名称", width=218,
+    placeholder="请输入名称", width=232,
     hint="用于展签和索引"}]=],
     Search=[=[local query = ui.state("")
-local view = P.Search{id="query", model=query, width=218,
+local view = P.Search{id="query", model=query, width=232,
     placeholder="搜索作品", clearLabel="清空搜索"}]=],
     TextArea=[=[local notes = ui.state("石材、光影与折射。")
 local view = P.TextArea{id="notes", title="策展笔记",
-    model=notes, width=218, height=96}]=],
+    model=notes, width=232, height=96}]=],
     Checkbox=[=[local selected = ui.state(true)
 local view = P.Checkbox{id="calendar", model=selected,
     text="添加到参观计划"}]=],
     Switch=[=[local enabled = ui.state(true)
-local view = ui.Row{gap=18, style={align_items="center"},
-    P.Text{text="语音导览"},
+local view = ui.Row{style={width=184, align_items="center"},
+    P.Text{text="语音导览"}, ui.Spacer(),
     P.Switch{id="guide", label="语音导览", model=enabled},
 }]=],
     RadioGroup=[=[local language = ui.state("zh")
@@ -61,18 +61,22 @@ local view = P.RadioGroup{id="language", model=language,
     items={{key="zh", text="中文"}, {key="fr", text="法语"}}}]=],
     Select=[=[local room = ui.state("sculpture")
 local open = ui.state(false)
-local view = P.Select{id="room", model=room, expanded=open,
+local view = P.Select{id="room", model=room, expanded=open, width=232,
     label="选择展厅", items={
         {key="painting", text="绘画厅"},
         {key="sculpture", text="雕塑厅"},
         {key="craft", text="工艺厅", disabled=true},
     }}]=],
     Slider=[=[local light = ui.state(65)
-local view = ui.Column{gap=12, style={align_items="center"},
-    P.Text{role="label", text=ui.binding(function()
-        return "亮度  " .. math.round(light:get()) .. "%"
-    end)},
-    P.Slider{id="light", model=light, label="亮度", width=218},
+local view = ui.Column{gap=6, style={width=232},
+    ui.Row{gap=7, style={align_items="center", auto_width=false},
+        P.Icon{name="sun", size=17, color="$muted"},
+        P.Text{role="label", text="亮度"}, ui.Spacer(),
+        P.Text{role="label", color="$accent", text=ui.binding(function()
+            return math.round(light:get()) .. "%"
+        end)},
+    },
+    P.Slider{id="light", model=light, label="亮度", width=232},
 }]=],
     Swatch=[=[local color = ui.state("rose")
 local view = ui.Row{gap=14,
@@ -278,10 +282,13 @@ local view = ui.Column{gap=10,style={align_items="center"},
     CommandPalette=[=[local term = ui.state("")
 local last = ui.state("输入 heart 试试")
 local view = ui.Column{gap=6,
-    P.CommandPalette{id="cmd",width=224,query=term,limit=2,
-        items={{key="收藏",text="加入收藏",icon="heart",keywords="heart"},
-            {key="归档",text="归档作品",icon="book",keywords="archive"}},
-        onSelect=function(key) last:set("已"..key) end},
+    -- 为两条命令预留空间，筛选时搜索框和提示保持原位。
+    ui.Column{style={height=124},
+        P.CommandPalette{id="cmd",width=232,query=term,limit=2,
+            items={{key="收藏",text="加入收藏",icon="heart",keywords="heart"},
+                {key="归档",text="归档作品",icon="book",keywords="archive"}},
+            onSelect=function(key) last:set("已"..key) end},
+    },
     P.Text{role="small",text=last},
 }]=],
     Accordion=[=[local item = ui.state("open")

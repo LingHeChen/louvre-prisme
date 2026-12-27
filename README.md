@@ -2,9 +2,11 @@
 
 为 [Louvre UI](https://github.com/LingHeChen/louvre-ui) 设计的纯 Luau 组件库。60 个组件、48 个矢量图标、9 种文字层级，群青、石榴红和孔雀绿各有明暗两套主题。应用只安装组件代码、类型和许可，图录的图片和示例依赖留在项目里。
 
-[交互图录](https://linghechen.github.io/louvre-prisme/) · [移动导览](https://linghechen.github.io/louvre-prisme/#mobile) · [组件 API](packages/prisme/README.md) · [60 份完整脚本](docs/COMPONENTS.md) · [AI 入口](llms.txt) · [离线下载](https://github.com/LingHeChen/louvre-prisme/releases/tag/v0.2.0)
+[交互图录](https://linghechen.github.io/louvre-prisme/) · [移动导览](https://linghechen.github.io/louvre-prisme/#mobile) · [组件 API](packages/prisme/README.md) · [60 份完整脚本](docs/COMPONENTS.md) · [AI 入口](llms.txt) · [离线下载](https://github.com/LingHeChen/louvre-prisme/releases/tag/v0.2.1)
 
 [![Prisme 原生展厅，群青主题与可操作的按钮、开关和步进器](docs/prisme/gallery.png)](https://linghechen.github.io/louvre-prisme/#collection)
+
+打开[选择与表单](https://linghechen.github.io/louvre-prisme/#collection/forms)，按 `/` 搜索组件名、分类或属性。试试输入 `Search clearable`，回车可查看[搜索框示例](https://linghechen.github.io/louvre-prisme/#component/Search)并复制完整脚本。详情页可以分享链接，链接只包含组件名。
 
 ## 从 GitHub 安装
 
@@ -13,7 +15,7 @@
 ```sh
 louvre new prisme-demo
 cd prisme-demo
-louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --source
+louvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --source
 ```
 
 把下面的脚本保存为 `src/main.luau`。`P.theme` 在此应用内启用主题，`model` 保存用户改动。
@@ -43,13 +45,13 @@ louvre build .
 
 试试先把人数调到 1，在 `louvre dev .` 运行时把 `mode="light"` 改成 `mode="dark"` 并保存。这次热重载会保留人数，因为 `visit.people` 是唯一的状态键。控件的 `id` 用于事件和焦点，不能代替状态键。重启应用后仍从初始值开始。
 
-只下载组件包时，把 `--source` 换成 `--prebuilt`。完全离线时，把 [prisme-0.2.0.lvpk](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.0/prisme-0.2.0.lvpk) 放入项目根目录，用 `louvre add prisme --path ./prisme-0.2.0.lvpk` 安装。三种方式任选一种。
+只下载组件包时，把 `--source` 换成 `--prebuilt`。完全离线时，把 [prisme-0.2.1.lvpk](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.1/prisme-0.2.1.lvpk) 放入项目根目录，用 `louvre add prisme --path ./prisme-0.2.1.lvpk` 安装。三种方式任选一种。
 
 **团队复现**时提交 `louvre.toml` 和 `louvre.lock`。GitHub 依赖首次使用或移除项目的 `.louvre` 缓存后，需联网执行 `louvre sync --locked`。缓存完整时可以加 `--offline`。使用本地路径的项目还需保留对应的包文件。
 
 ## 运行三个示例
 
-以下命令从本仓库根目录执行。直接使用 [源码套件](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.0/Prisme-0.2.0.zip) 时，还可在 `starter` 目录运行 `louvre sync --offline` 和 `louvre dev .`，逐个尝试 `recipes` 中的脚本。
+以下命令从本仓库根目录执行。直接使用 [源码套件](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.1/Prisme-0.2.1.zip) 时，还可在 `starter` 目录运行 `louvre sync --offline` 和 `louvre dev .`，逐个尝试 `recipes` 中的脚本。
 
 | 示例 | 准备 | 启动 |
 | --- | --- | --- |

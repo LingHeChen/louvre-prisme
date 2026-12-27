@@ -24,11 +24,15 @@ local function field(p:any, mode:string):ui.Node
     }
     local control: ui.Node
     if search then
-        props.style=base.merge(props.style,{height=height-2,grow=true,padding=6,
-                        border_width=1,border_color="$surface"})
+        -- Only the row owns the border. A surface-coloured inner border still
+        -- becomes visible when GPUI focuses the editor. Keep its caret colour
+        -- and trade that border pixel for padding so the text stays aligned.
+        props.style=base.merge(props.style,{height=height-2,grow=true,padding=7,
+            border_width=0,border_radius=0})
         props.style.width=nil
-        local contents: any = {style={width=p.width,grow=if compound then false else p.grow,auto_width=false,height=height,
-            align_items="center",border_width=1,border_radius=7,border_color=border,background="$surface"},
+        local contents: any = {id=base.id(p,"search-frame"),
+            style={width=p.width,grow=if compound then false else p.grow,auto_width=false,height=height,
+                align_items="center",border_width=1,border_radius=7,border_color=border,background="$surface"},
             ui.Div{style={width=11}},glyph{name="search",color="$muted",size=17},ui.Input(props)}
         if p.clearable~=false then
             table.insert(contents,action.IconButton{

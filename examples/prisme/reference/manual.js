@@ -108,21 +108,26 @@ function highlight(value) {
   code.append(value.slice(offset));
 }
 function returnPreview() {
-  if (current) current.pocket.append(current.demo);
+  if (!current) return;
+  current.pocket.append(current.demo);
+  current.pocket.style.minHeight='';
 }
-function openEntry(item) {
+const componentHash = item => '#component/'+item.key;
+function openEntry(item, origin=item.button) {
   returnPreview();
   current = item;
-  find('component-title').textContent=item.key+'  ·  '+item.name;
-  find('place').textContent=groups[item.group]+'     /     '+String(book.entries.indexOf(item)+1).padStart(2,'0');
+  find('component-title').replaceChildren(item.key+' ',$('span','',item.name));
+  find('place').textContent=groups[item.group]+'  /  '+countLabel(book.entries.indexOf(item)+1);
+  item.pocket.style.minHeight=item.pocket.offsetHeight+'px';
   find('description').textContent=item.description;
   find('props').textContent=item.props;
   find('stage').append(item.demo);
   highlight(template(item));
   if (!sheet.open) {
-    focusOrigin = item.button;
+    focusOrigin = origin;
+    if (location.hash!==componentHash(item)) history.pushState({detail:true},'',componentHash(item));
     sheet.showModal();
-  }
+  } else history.replaceState(history.state,'',componentHash(item));
   one('#detail .drawer-body').scrollTop=0;
   const lone=results.length<2;
   find('next').disabled=lone;
@@ -133,9 +138,15 @@ function move(dir) {
   openEntry(results[(results.indexOf(current)+dir+results.length)%results.length]);
 }
 sheet.addEventListener('close',()=>{
+  if (!current || sheet.open) return;
+  const hash=componentHash(current);
   returnPreview();
   current=null;
   focusOrigin?.focus({preventScroll:true});
+  if (location.hash===hash) {
+    if (history.state?.detail) history.back();
+    else history.replaceState(null,'',groupHash());
+  }
 });
 all('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
 all('dialog').forEach(el=>el.addEventListener('click',e=>{
@@ -143,6 +154,11 @@ all('dialog').forEach(el=>el.addEventListener('click',e=>{
 }));
 find('next').onclick=()=>move(1);
 find('previous').onclick=()=>move(-1);
+find('share').onclick=()=>{
+  // Never put a visitor's local file path or search history on the clipboard.
+  const base = location.protocol==='file:'?'https://linghechen.github.io/louvre-prisme/':location.origin+location.pathname;
+  copy(base+componentHash(current));
+};
 find('save').onclick=()=>download('main.luau',template(current));
 find('copy').onclick=()=>copy(template(current));
 find('starter').onclick=()=>download('main.luau',template(entries.get('Stepper')));
@@ -173,41 +189,93 @@ all('[data-package]').forEach(link=>{
   link.title=book.filename;
 });
 
+const groupSlugs = ['','actions','forms','content','status','layout','mobile','navigation','editing','data'];
+const groupHash = () => '#collection'+(category?'/'+groupSlugs[category]:'');
+const categories = find('categories');
+const reset = find('reset-query');
+const countLabel = value => String(value).padStart(2,'0');
+
 function filter() {
   const q = query.value.trim().toLowerCase();
+  const words = q ? q.split(/\s+/) : [];
+  const counts = groups.map(()=>0);
   results = [];
   for (const id of ids) {
-    const item=entries.get(id);
-    const match = (!category||item.group===category) &&
-                 (!q||(item.key+' '+item.name+' '+item.props+' '+groups[item.group]).toLowerCase().includes(q));
+    const item = entries.get(id);
+    const hit = words.every(word=>item.index.includes(word));
+    if (hit) {
+      counts[0]++;
+      counts[item.group]++;
+    }
+    const match = hit && (!category || item.group===category);
     if (match) results.push(item);
-    item.card.hidden=!match || (!category && !q && !expanded && results.length>first.length);
+    item.card.hidden = !match || (!category && !q && !expanded && results.length>first.length);
   }
-  find('total').textContent=String(results.length).padStart(2,'0');
-  find('empty').hidden=!!results.length;
-  find('expand').hidden=!!category || !!q || results.length<=first.length;
+  const total = results.length;
+  find('total').textContent=countLabel(total);
+  find('result-count').textContent=groups[category]+'，共 '+total+' 个组件';
+  find('empty').hidden=!!total;
+  find('clear').dataset.keepQuery=String(!!counts[0]);
+  find('clear').textContent=counts[0]?'在全部分类中查看 '+counts[0]+' 个结果':'清除筛选';
+  reset.hidden=!query.value;
+  one('.filter kbd').hidden=!reset.hidden;
+  find('expand').hidden=!!category || !!q || total<=first.length;
   find('expand').textContent=expanded?'收起图录':'显示全部 '+ids.length+' 个组件';
   find('expand').setAttribute('aria-expanded',String(expanded));
-  all('#categories button').forEach((btn,index)=>btn.setAttribute('aria-pressed',String(index===category)));
+  Array.from(categories.children).forEach((btn,index)=>{
+    btn.setAttribute('aria-pressed',String(index===category));
+    btn.lastElementChild.textContent=countLabel(counts[index]);
+    btn.title=groups[index]+' · '+counts[index];
+  });
 }
+
+// A control behind a sticky bar is technically in the viewport. Browsers
+// sometimes leave it covered on Shift+Tab even with scroll-margin set.
+find('collection').addEventListener('focusin',e=>{
+  if (!e.target.matches(':focus-visible')) return;
+  const top = one('header').getBoundingClientRect().bottom;
+  const edge = shelf.contains(e.target) ? Math.max(top,categories.getBoundingClientRect().bottom) : top;
+  const offset = e.target.getBoundingClientRect().top - edge - 6;
+  if (offset < 0) window.scrollBy({top:offset,behavior:'instant'});
+});
+
+function selectGroup(index) {
+  const scrolled = find('collection').getBoundingClientRect().top < one('header').offsetHeight-2;
+  category=index;
+  expanded=false;
+  filter();
+  history.replaceState(null,'',groupHash());
+  if (scrolled) find('collection').scrollIntoView({behavior:'instant'});
+}
+
 groups.forEach((label,index)=>{
   const tab=$('button');
   tab.setAttribute('aria-label',label);
-  tab.append($('span','full',label),$('span','short',['全部','操作','表单','内容','状态','布局','移动','导航','编辑','数据'][index]));
-  tab.onclick=()=>{
-    category=index;
-    expanded=false;
-    filter();
-  };
-  find('categories').append(tab);
+  tab.setAttribute('aria-controls','shelf');
+  tab.append($('span','full',label),$('span','short',['全部','操作','表单','内容','状态','布局','移动','导航','编辑','数据'][index]),$('span','count'));
+  tab.onclick=()=>selectGroup(index);
+  categories.append(tab);
 });
+categories.onkeydown=e=>{
+  const buttons=Array.from(categories.children);
+  const index=buttons.indexOf(e.target);
+  const next={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:buttons.length-1}[e.key];
+  if (index<0 || next===undefined || e.metaKey || e.altKey || e.ctrlKey) return;
+  e.preventDefault();
+  const target=buttons[(next+buttons.length)%buttons.length];
+  target.focus({preventScroll:true});
+  target.click();
+};
 for (const id of ids) {
   const item=entries.get(id);
+  item.index=[id,item.name,item.props,groups[item.group]].join(' ').toLowerCase();
   item.card=$('article','tile');
   item.card.dataset.name=id;
   const heading=$('h3');
   item.button=$('button','tile-title',id);
-  item.button.append($('span','',item.name),icon('code'));
+  const action=$('span','tile-action');
+  action.append($('span','','代码'),icon('code'));
+  item.button.append($('span','tile-name',item.name),action);
   item.button.title='查看 '+id+' 的完整 Luau 代码';
   item.button.setAttribute('aria-label',id+' '+item.name+' · 查看代码');
   item.button.setAttribute('aria-haspopup','dialog');
@@ -219,21 +287,33 @@ for (const id of ids) {
   item.card.append(heading,item.pocket);
   shelf.append(item.card);
 }
-query.oninput=filter;
+function clearQuery() {
+  query.value='';
+  filter();
+  query.focus({preventScroll:true});
+}
+one('.filter').onclick=e=>{
+  if (!e.target.closest('button') && e.target!==query) query.focus();
+};
+reset.onmousedown=e=>e.preventDefault();
+reset.onclick=clearQuery;
+query.oninput=e=>{ if (!e.isComposing) filter(); };
+query.addEventListener('compositionend',filter);
 query.onkeydown=e=>{
-  if (e.isComposing) return;
+  if (e.isComposing || e.keyCode===229) return;
   if (e.key==='Enter' && results.length) {
     e.preventDefault();
-    openEntry(results[0]);
-  }
-  if (e.key==='Escape') {
-    query.value='';
-    filter();
-    query.blur();
+    openEntry(results[0],query);
+  } else if (e.key==='Escape') {
+    e.preventDefault();
+    if (query.value) clearQuery();
+    else query.blur();
   }
 };
 find('clear').onclick=()=>{
-  category=0;query.value='';filter();query.focus();
+  if (find('clear').dataset.keepQuery!=='true') query.value='';
+  selectGroup(0);
+  query.focus();
 };
 find('expand').onclick=()=>{
   expanded=!expanded;
@@ -381,8 +461,9 @@ setTimeout(()=>{
   if (!live && find('load-error').hidden) showFailure('请检查网络和浏览器的 WebAssembly 支持');
 },book.workerPath ? 45000 : 10000);
 document.addEventListener('keydown',e=>{
-  if (e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target.matches('textarea,input,[contenteditable]')) return;
+  if (e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target.matches('textarea,input,[contenteditable]')) return;
   if (sheet.open) {
+    if (e.target.closest('.demo,pre')) return;
     if(e.key==='ArrowRight') move(1);
     if(e.key==='ArrowLeft') move(-1);
     return;
@@ -391,6 +472,7 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();
     find('collection').scrollIntoView();
     query.focus({preventScroll:true});
+    query.select();
   }
 });
 const links=all('nav a');
@@ -403,5 +485,35 @@ function updateLinks() {
 }
 window.addEventListener('scroll',updateLinks,{passive:true});
 window.addEventListener('resize',updateLinks);
-updateLinks();
+
+// A component link works in both the offline book and on Pages. Back restores
+// the existing gallery (including its query and all running Luau state).
+function followLocation() {
+  const key=location.hash.match(/^#component\/(\w+)$/)?.[1];
+  const item=entries.get(key);
+  if (item) {
+    if (!results.includes(item) || item.card.hidden || !history.state?.detail) {
+      query.value='';
+      category=item.group;
+      filter();
+      item.card.scrollIntoView({block:'center',behavior:'instant'});
+    }
+    openEntry(item);
+  } else if (sheet.open) sheet.close();
+  else if (location.hash.startsWith('#collection/')) {
+    const index=groupSlugs.indexOf(location.hash.slice(12));
+    if (index>0 && category!==index) {
+      category=index;
+      query.value='';
+      filter();
+      find('collection').scrollIntoView({behavior:'instant'});
+    }
+  } else if (location.hash==='#collection' && category) {
+    category=0;
+    filter();
+  }
+  updateLinks();
+}
+window.addEventListener('hashchange',followLocation);
+followLocation();
 }

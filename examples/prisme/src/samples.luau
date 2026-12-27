@@ -62,20 +62,20 @@ end
 local function Field():ui.Node
     local name = ui.state("")
     return P.Field{id="name", title="作品名称", model=name,
-        placeholder="请输入名称", width=218,
+        placeholder="请输入名称", width=232,
         hint="用于展签和索引"}
 end
 
 local function Search():ui.Node
     local query = ui.state("")
-    return P.Search{id="query", model=query, width=218,
+    return P.Search{id="query", model=query, width=232,
         placeholder="搜索作品", clearLabel="清空搜索"}
 end
 
 local function TextArea():ui.Node
     local notes = ui.state("石材、光影与折射。")
     return P.TextArea{id="notes", title="策展笔记",
-        model=notes, width=218, height=96}
+        model=notes, width=232, height=96}
 end
 
 local function Checkbox():ui.Node
@@ -86,8 +86,8 @@ end
 
 local function Switch():ui.Node
     local enabled = ui.state(true)
-    return ui.Row{gap=18, style={align_items="center"},
-        P.Text{text="语音导览"},
+    return ui.Row{style={width=184, align_items="center"},
+        P.Text{text="语音导览"}, ui.Spacer(),
         P.Switch{id="guide", label="语音导览", model=enabled},
     }
 end
@@ -101,7 +101,7 @@ end
 local function Select():ui.Node
     local room = ui.state("sculpture")
     local open = ui.state(false)
-    return P.Select{id="room", model=room, expanded=open,
+    return P.Select{id="room", model=room, expanded=open, width=232,
         label="选择展厅", items={
             {key="painting", text="绘画厅"},
             {key="sculpture", text="雕塑厅"},
@@ -111,11 +111,15 @@ end
 
 local function Slider():ui.Node
     local light = ui.state(65)
-    return ui.Column{gap=12, style={align_items="center"},
-        P.Text{role="label", text=ui.binding(function()
-            return "亮度  " .. math.round(light:get()) .. "%"
-        end)},
-        P.Slider{id="light", model=light, label="亮度", width=218},
+    return ui.Column{gap=6, style={width=232},
+        ui.Row{gap=7, style={align_items="center", auto_width=false},
+            P.Icon{name="sun", size=17, color="$muted"},
+            P.Text{role="label", text="亮度"}, ui.Spacer(),
+            P.Text{role="label", color="$accent", text=ui.binding(function()
+                return math.round(light:get()) .. "%"
+            end)},
+        },
+        P.Slider{id="light", model=light, label="亮度", width=232},
     }
 end
 
@@ -414,10 +418,13 @@ local function CommandPalette():ui.Node
     local term = ui.state("")
     local last = ui.state("输入 heart 试试")
     return ui.Column{gap=6,
-        P.CommandPalette{id="cmd",width=224,query=term,limit=2,
-            items={{key="收藏",text="加入收藏",icon="heart",keywords="heart"},
-                {key="归档",text="归档作品",icon="book",keywords="archive"}},
-            onSelect=function(key) last:set("已"..key) end},
+        -- 为两条命令预留空间，筛选时搜索框和提示保持原位。
+        ui.Column{style={height=124},
+            P.CommandPalette{id="cmd",width=232,query=term,limit=2,
+                items={{key="收藏",text="加入收藏",icon="heart",keywords="heart"},
+                    {key="归档",text="归档作品",icon="book",keywords="archive"}},
+                onSelect=function(key) last:set("已"..key) end},
+        },
         P.Text{role="small",text=last},
     }
 end
