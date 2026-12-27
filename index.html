@@ -12,7 +12,7 @@
   --background:#f8f7f3;--surface:#fff;--text:#1c1c20;--muted:#66656a;--border:#dcdad4;
   --accent:#283de0;--onAccent:#fff;--hover:#1d31c6;--soft:#e9edff;--focus:#5366e8;
   --radius:7px;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft Yahei",sans-serif;
-  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--bar:78px;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--bar:68px;
   scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + env(safe-area-inset-top,0px));color-scheme:light
 }
 *{box-sizing:border-box}
@@ -41,7 +41,7 @@ header{padding-top:env(safe-area-inset-top,0px);position:sticky;top:0;background
 .bar{height:calc(var(--bar) - 1px);justify-content:space-between;gap:22px}
 .brand{gap:11px;font-weight:660;font-size:21px;letter-spacing:-.04em;white-space:nowrap}
 .brand svg{width:30px;height:30px;color:var(--accent)}
-nav{height:100%;gap:clamp(21px,3.2vw,48px)}
+nav{height:100%;gap:clamp(21px,2.5vw,38px)}
 nav a{height:100%;align-content:center;font-size:14px;font-weight:480;color:var(--muted);position:relative;white-space:nowrap}
 nav a:is(:hover,[aria-current]){color:var(--accent)}
 nav [aria-current]{font-weight:610}
@@ -90,30 +90,81 @@ figcaption .ic{width:18px;height:18px}
 .section-bar{justify-content:space-between;gap:16px;margin-bottom:22px}
 .chapter-end{color:var(--muted);font:italic 21px "Iowan Old Style",Georgia,serif}
 h2 sup{color:var(--accent);font:550 14px var(--sans);vertical-align:top;letter-spacing:0;margin:4px 0 0 10px;display:inline-block}
-.filter{display:flex;align-items:center;gap:11px;height:40px;width:min(235px,42%);padding:0 11px 0 13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--muted)}
-.filter:focus-within{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus)}
-.filter input{width:100%;color:var(--text);font-size:14px;outline:none}
-.filter input::placeholder{color:var(--muted)}
-kbd{border:1px solid var(--border);border-radius:4px;line-height:19px;width:19px;text-align:center;font-size:12px;flex:none}
-.categories{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:0 0 19px}
-.categories button{font-size:13px;line-height:32px;padding-inline:15px;color:var(--muted);border-radius:18px;transition:background .2s}
+#collection{--category-height:0px;--gutter:clamp(15px,1.34vw,21px)}
+#collection .section-bar{margin-bottom:9px}
+#total{font:500 13px/1.4 var(--mono);margin:4px 0 0 9px;font-variant-numeric:tabular-nums}
+.filter{
+  display:flex;align-items:center;gap:10px;height:41px;width:min(300px,46%);
+  padding:0 9px 0 13px;background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;color:var(--muted);
+}
+.filter input{appearance:none;flex:1;width:100%;height:100%;color:var(--text);font-size:14px}
+.filter input::-webkit-search-cancel-button,.filter input::-webkit-search-decoration{appearance:none}
+.filter .clear-search{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:5px}
+.filter .clear-search:hover{color:var(--accent);background:var(--soft)}
+.filter .clear-search .ic{width:16px;height:16px}
+kbd{border:1px solid var(--border);border-radius:4px;line-height:20px;width:21px;text-align:center;font-size:12px;flex:none}
+.categories{
+  display:flex;align-items:center;gap:clamp(2px,.5vw,9px);padding:10px 0 14px;
+  background:var(--background);margin-bottom:4px;
+}
+.categories button{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:34px;
+  padding:0 clamp(7px,.8vw,13px);font-size:13px;font-weight:485;color:var(--muted);
+  border-radius:6px;transition:background-color .15s,color .15s;white-space:nowrap;
+}
+.categories .count{font:11px/1 var(--mono);font-variant-numeric:tabular-nums}
 .categories .short{display:none}
-.categories button:hover{background:var(--soft);color:var(--accent)}
-.categories button[aria-pressed=true]{background:var(--text);color:var(--background)}
-#shelf{display:grid;gap:21px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
-.tile h3{font-size:16px;letter-spacing:0}
-.tile-title{padding:18px 19px 0 22px;display:flex;align-items:center;gap:10px;width:100%;font-weight:620}
-.tile-title span{font-size:13px;color:var(--muted);font-weight:415}
-.tile-title .ic{margin-left:auto;color:var(--muted);width:33px;height:33px;padding:7px;border-radius:50%;transition:background .18s}
-.tile-title:hover .ic,.tile-title:focus .ic{color:var(--accent);background:var(--soft)}
+.categories button:hover{color:var(--accent);background:var(--surface)}
+.categories button[aria-pressed=true]{color:var(--accent);background:var(--soft);font-weight:610}
+.categories button[aria-pressed=true] .count{font-weight:600}
+#shelf{display:grid;gap:clamp(14px,1.2vw,18px);grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{
+  display:flex;flex-flow:column;min-width:0;background:var(--surface);
+  border:1px solid color-mix(in srgb,var(--border) 83%,var(--surface));
+  border-radius:11px;box-shadow:0 1px 2px rgb(31 28 20/.02);
+  transition:border-color .18s,box-shadow .18s;
+}
+.tile :is(button,input,textarea){scroll-margin-top:calc(var(--category-height) + 10px);scroll-margin-bottom:12px}
+.tile h3{font-size:16px;letter-spacing:-.01em;line-height:1.3}
+.tile-title{
+  padding:11px calc(var(--gutter) - 6px) 3px var(--gutter);min-height:48px;
+  display:flex;align-items:center;gap:10px;width:100%;font-weight:610;
+  border-radius:10px 10px 0 0;text-align:left;
+}
+.tile-name{font-size:13px;letter-spacing:0;color:var(--muted);font-weight:420}
+.tile-action{
+  display:flex;align-items:center;justify-content:center;gap:5px;margin-left:auto;
+  color:var(--muted);font-size:12px;font-weight:510;line-height:1;padding-inline:7px;
+  height:30px;border-radius:6px;transition:color .16s,background-color .16s;
+}
+.tile-action .ic{width:18px;height:18px}
+.tile-action span{opacity:0;transition:opacity .16s}
+.tile:hover,.tile:focus-within{
+  border-color:color-mix(in srgb,var(--text) 16%,var(--border));box-shadow:0 3px 12px rgb(31 28 20/.045);
+}
+.tile:is(:hover,:focus-within) .tile-action{color:var(--accent)}
+.tile:is(:hover,:focus-within) .tile-action span{opacity:1}
+.tile-title:is(:hover,:focus-visible) .tile-action{background:var(--soft)}
 .tile-title:focus-visible{outline-offset:-3px}
-.example,#stage{display:grid;place-items:center;min-height:190px;padding:7px 16px 20px}
-#shelf[aria-busy=true] .example:empty::after{content:"正在载入 Luau";font-size:13px;color:var(--muted)}
-#expand{display:flex;margin:25px auto 0;height:43px;font-size:14px}
-.note{font-size:13px;color:var(--muted);text-align:center;margin:21px auto 0}
-#empty,#load-error{padding:35px;text-align:center;color:var(--muted)}
-#clear{color:var(--accent)}
+.example,#stage{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-width:0}
+.example{flex:1;min-height:151px;padding:10px 14px 22px}
+#shelf[aria-busy=true] .demo:empty::after{content:"正在载入 Luau";font-size:13px;color:var(--muted)}
+#expand{display:flex;margin:24px auto 0;height:43px;font-size:14px}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:20px auto 0}
+#empty,#load-error{padding:45px 12px;text-align:center;color:var(--muted)}
+#empty p{font-size:16px;font-weight:520;color:var(--text)}
+#clear{min-height:44px;color:var(--accent)}
+@media(min-width:961px) and (min-height:620px){
+  #collection{--category-height:58px}
+  .categories{position:sticky;z-index:3;top:calc(var(--bar) + env(safe-area-inset-top,0px))}
+}
+@media(max-width:1300px){
+  .categories .count{display:none}
+}
+@media(max-width:1030px){
+  .tile-action span{display:none}
+}
 .demo{display:flex;align-items:center;justify-content:center;font:14px/1.4 var(--sans);min-width:0}
 .demo [data-kind]{margin:0;display:flex;flex-flow:column nowrap;position:relative;flex:none;min-height:0;min-width:0;text-align:left;border:0 solid transparent;white-space:pre-wrap}
 .demo button[data-kind]{justify-content:center;align-items:center;transition:background-color .15s}
@@ -123,13 +174,93 @@ kbd{border:1px solid var(--border);border-radius:4px;line-height:19px;width:19px
 .demo [data-kind=Text]{display:block}
 .demo [data-kind=Canvas]{display:block;overflow:visible}
 .demo input[data-kind],.demo textarea[data-kind],.demo progress[data-kind]{display:block;resize:none}
-.demo input[type=range]{appearance:none;background:linear-gradient(to right,currentColor var(--track),var(--border) var(--track)) center/100% 5px no-repeat;cursor:pointer}
-.demo input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--surface);border:1px solid var(--border);box-shadow:0 1px 4px #0002}
-.demo progress{appearance:none;height:10px;overflow:hidden;accent-color:var(--accent)}
+/* Border and focus belong to one surface, even when an editor has a glyph
+   or a clear action. Never suppress focus for unrelated buttons. */
+.filter,.demo .search-frame,.demo [data-kind=Input] {
+  --field-line:var(--focus);
+  transition:border-color .15s,box-shadow .15s;
+}
+.filter,.demo .search-frame {cursor:text}
+.demo [data-kind=Input],.filter input{caret-color:var(--accent)}
+.demo [data-kind=Input]::placeholder,.filter input::placeholder{color:var(--muted);opacity:1}
+.demo [data-kind=Input]:disabled{cursor:not-allowed}
+.demo .search-frame:has(>input:disabled){cursor:not-allowed;opacity:.65}
+.demo .search-frame>input[data-kind=Input],.filter input{
+  border:0;outline:none;box-shadow:none;background:transparent!important;
+}
+.demo .search-frame>input[data-kind=Input]{flex:1 1 0;align-self:center}
+.demo .search-frame>.clear-search:disabled{pointer-events:none}
+.demo .search-frame>.clear-search:focus-visible,.filter .clear-search:focus-visible{
+  outline:2px solid var(--field-line);outline-offset:-2px;
+  background-color:var(--soft)!important;
+}
+.demo .search-frame>svg{pointer-events:none}
+.demo .search-frame:focus-within>svg :is(path,line,circle,polyline)[stroke]:not([stroke=none]){stroke:var(--accent)}
+.filter:focus-within>.ic{color:var(--accent)}
+@media(hover:hover) {
+  .filter:not(:focus-within):hover,.demo .search-frame:not(:focus-within,:has(>input:disabled)):hover,
+  .demo [data-kind=Input]:not([role=searchbox]):enabled:hover:not(:focus){
+    border-color:color-mix(in srgb,var(--muted) 48%,var(--border))!important;
+  }
+}
+.filter:focus-within,.demo .search-frame:focus-within,
+.demo [data-kind=Input]:not([role=searchbox]):enabled:focus{
+  outline:none;
+  border-color:var(--field-line)!important;
+  box-shadow:0 0 0 1px var(--field-line),0 0 0 4px color-mix(in srgb,var(--field-line) 12%,transparent);
+}
+.demo button[data-kind]:focus-visible{outline-offset:2px;z-index:1}
+.demo button[data-kind]:disabled{cursor:not-allowed}
+.demo button[data-kind=Toggle]>div{transition:left .17s cubic-bezier(.2,.8,.25,1)}
+.demo button[data-kind=Checkbox]>div>div:first-child{transition:background-color .14s,border-color .14s,box-shadow .14s}
+@media(hover:hover){
+  .demo button[data-kind=Toggle]:enabled:hover,
+  .demo button[data-kind=Checkbox]:enabled:hover>div>div:first-child{
+    box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 10%,transparent);
+  }
+}
+.demo input[type=range]{
+  --rail:linear-gradient(to right,currentColor var(--track),var(--border) var(--track));
+  --thumb-shadow:0 1px 3px #13142729;
+  appearance:none;cursor:pointer;touch-action:pan-y;
+}
+.demo input[type=range]:disabled{cursor:not-allowed;opacity:.55}
+.demo input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:var(--rail)}
+.demo input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:var(--rail)}
+.demo input[type=range]::-webkit-slider-thumb{
+  appearance:none;width:16px;height:16px;margin-top:-5.5px;border-radius:50%;background:var(--surface);
+  border:2px solid currentColor;box-shadow:var(--thumb-shadow);transition:box-shadow .15s;
+}
+.demo input[type=range]::-moz-range-thumb{
+  box-sizing:border-box;width:16px;height:16px;border-radius:50%;background:var(--surface);
+  border:2px solid currentColor;box-shadow:var(--thumb-shadow);transition:box-shadow .15s;
+}
+.demo input[type=range]:is(:hover,:active,:focus-visible):enabled{
+  --thumb-shadow:0 0 0 5px color-mix(in srgb,currentColor 13%,transparent),0 1px 2px #1213251a;
+}
+.demo input[type=range]:focus-visible{outline-offset:3px}
+.demo progress{appearance:none;height:10px;overflow:hidden;accent-color:var(--accent);background:var(--border)}
 .demo progress::-webkit-progress-bar{background:var(--border)}
 .demo progress::-webkit-progress-value{background:var(--accent)}
-.demo input::placeholder,.demo textarea::placeholder{color:var(--muted)}
-.demo .readout{color:var(--muted)}
+.demo progress::-moz-progress-bar{background:var(--accent)}
+@media(pointer:coarse) {
+  /* Enlarge the hit areas without stretching the native preview. */
+  .demo .search-frame>.clear-search:enabled::after,
+  .demo [data-kind=Toggle]:enabled::after,.demo [data-kind=Checkbox]:enabled::after {
+    content:"";position:absolute;inset:50% auto auto 50%;
+    transform:translate(-50%,-50%);width:max(44px,100%);height:max(44px,100%);
+  }
+  .filter .clear-search{position:relative}
+  .filter .clear-search::after{content:"";position:absolute;inset:-1px -4px}
+}
+@media(forced-colors:active) {
+  .filter:focus-within,.demo .search-frame:focus-within,.demo [data-kind=Input]:not([role=searchbox]):enabled:focus{
+    outline:2px solid Highlight;outline-offset:1px;
+  }
+  .demo input[type=range]{appearance:auto}
+  .demo .search-frame svg [stroke]:not([stroke=none]){stroke:ButtonText!important}
+  .demo .search-frame:focus-within>svg [stroke]:not([stroke=none]){stroke:Highlight!important}
+}
 .palette-section,.steps{display:grid;grid-template-columns:.95fr 1.65fr;gap:clamp(28px,4vw,80px)}
 .poster{display:flex;flex-flow:column;background:var(--accent);color:var(--onAccent)}
 #facet-view{flex:1;overflow:hidden}
@@ -190,12 +321,7 @@ pre code{font-size:inherit}
 #pocket-view{align-items:flex-start;justify-content:flex-start}
 #pocket-view [data-handle^="pocket.scroll"]{overscroll-behavior:contain;scrollbar-width:none}
 #pocket-view [data-handle^="pocket.scroll"]::-webkit-scrollbar{display:none}
-.tile{display:flex;flex-direction:column}
-.tile .example{flex:1}
 #feedback{max-width:92vw;text-align:center}
-@media(max-width:1190px){
-  .categories{gap:5px}.categories button{padding-inline:9px}
-}
 @media(max-width:1020px){
   .responsive-show[data-layout=tablet]{grid-template-columns:minmax(0,1fr);gap:15px}
   [data-layout=tablet] .pocket-text p{max-width:none;margin-top:8px}
@@ -217,9 +343,14 @@ dialog::backdrop{background:rgb(15 16 20/.39);backdrop-filter:blur(3px)}
 .drawer-body{padding:24px var(--gutter);flex:1;overflow:auto;overscroll-behavior:contain}
 .drawer-end{border-top:1px solid var(--border)}
 .drawer-end .btn{margin-left:auto}
-#stage{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:15px;margin:18px 0 12px}
+#share{margin-left:auto;color:var(--muted)}
+#share:hover{color:var(--accent)}
+#component-title span{color:var(--muted);font-size:.65em;font-weight:470;letter-spacing:0;margin-left:6px}
+#stage{min-height:165px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:15px;margin:18px 0 12px}
 .props{font:13px/1.6 var(--mono);color:var(--muted);margin:0 0 20px}
-#place{color:var(--accent);font-weight:540;font-size:13px}
+#place{color:var(--accent);font-weight:540;font-size:13px;white-space:pre;letter-spacing:.015em}
+.drawer-end button:disabled{opacity:.45}
+.drawer-end button:disabled:hover{background:transparent;color:var(--muted)}
 #snippet{font-size:13px;color:#f1f0ec}
 #snippet b{color:#b6bfff;font-weight:520}#snippet i{color:#91debe;font-style:normal}
 #license-text{white-space:pre-wrap;font-size:13px}
@@ -230,7 +361,7 @@ dialog::backdrop{background:rgb(15 16 20/.39);backdrop-filter:blur(3px)}
   #shelf{gap:14px}.hero{grid-template-columns:44% 54%;gap:2%}
   .identity{padding-bottom:20px}
   .btn:not(.get){height:43px;padding-inline:17px;font-size:14px}
-  .example{min-height:178px}
+  .example{min-height:146px}
 }
 @media(max-width:935px){
   :root{--bar:66px}.get{width:37px;padding:0}.get span{display:none}
@@ -255,9 +386,11 @@ dialog::backdrop{background:rgb(15 16 20/.39);backdrop-filter:blur(3px)}
   .hero figcaption{margin-top:5px}.chapter-end{font-size:17px}
   .palette-section{grid-template-columns:1fr}.poster>div+div{padding:15px 21px 18px}
   #pigments{grid-template-columns:repeat(4,1fr)}
-  .section-bar{margin-bottom:17px}.tile-title{padding:13px 14px 0 16px}
+  .section-bar{margin-bottom:17px}.tile-title{padding:7px 10px 1px 16px}
+  .tile-action{width:38px;height:38px}
+  .filter{height:44px}.filter .clear-search{height:42px;width:36px}
   .categories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 6px}
-  .categories button{min-height:44px;border-radius:24px;padding-inline:4px}
+  .categories button{min-height:44px;padding-inline:4px}
   .bar{grid-template-rows:55px 44px}
   .responsive-show{grid-template-columns:minmax(0,1fr);gap:16px}
   .pocket-text .eyebrow{display:none}.pocket-text h3{margin:0}
@@ -286,15 +419,14 @@ dialog::backdrop{background:rgb(15 16 20/.39);backdrop-filter:blur(3px)}
 }
 @media(max-width:635px){
   .wrap{width:90%}#shelf{grid-template-columns:1fr}
-  .filter{width:43%;gap:7px;padding:0 9px;height:36px}
-  .filter input{font-size:13px}.filter kbd{display:none}
+  .filter{width:50%;gap:7px;padding:0 4px 0 10px}
+  .filter kbd{display:none}
   #pigments{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pigment{font-size:12px}.pigment span{font-size:11px}
   .terminal{padding:16px}pre{font-size:12px}
   .get{display:none}.pocket-plate{padding-inline:6px}.size-choices{display:none}
-  .filter input{font-size:16px}.filter{height:44px}
-  h2 sup{font-size:12px;margin:1px 0 0 7px}
-  .chapter{padding:23px 0 30px}.example{min-height:167px}.note{text-align:left}
+  #total{font-size:12px;margin:1px 0 0 7px}
+  .chapter{padding:23px 0 30px}.example{min-height:135px;padding-block:6px 20px}.note{text-align:left}
   .hero .pair .btn{height:44px;padding-inline:17px}
   .identity p{font-size:16px}.counters{gap:7px;margin-right:2px}
   .plate{gap:7px}.plate strong{font-size:13px}figcaption{gap:1px}
@@ -306,7 +438,7 @@ dialog::backdrop{background:rgb(15 16 20/.39);backdrop-filter:blur(3px)}
   nav{gap:2px}nav a{min-width:44px;text-align:center}
   .brand{font-size:16px;gap:4px}.brand .ic{width:22px;height:22px}
   .tile-title{gap:7px}
-  .tile-title span{font-size:12px}
+  .tile-name{font-size:12px}
   .code-bar .minor{font-size:12px;gap:4px}
   .terminal .code-bar{gap:6px}
   .pocket-plate{padding-block:10px}
@@ -334,6 +466,7 @@ dialog::backdrop{background:rgb(15 16 20/.39);backdrop-filter:blur(3px)}
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.2"/><path d="m15.2 15.2 6.2 6.2"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h13v13H8zM5 16H3V3h13v2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6-6M7.6 9.7l-3.5 3.5a4.7 4.7 0 0 0 6.7 6.7l3.5-3.5M9.7 7.6l3.5-3.5a4.7 4.7 0 0 1 6.7 6.7l-3.5 3.5"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M4 20 20 4m-15 0h15v15"/></symbol>
 </svg>
 <a class="skip" href="#collection">跳到组件图录</a>
@@ -390,16 +523,18 @@ dialog::backdrop{background:rgb(15 16 20/.39);backdrop-filter:blur(3px)}
   <section id="collection" class="chapter">
     <div class="section-bar">
       <h2>组件图录<sup id="total">60</sup></h2>
-      <label class="filter">
-        <svg class="ic"><use href="#i-search"/></svg>
-        <input id="query" type="search" aria-label="搜索组件" placeholder="搜索组件" autocomplete="off" spellcheck="false">
-        <kbd>/</kbd>
-      </label>
+      <div class="filter" role="search" aria-label="组件图录">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="query" type="search" aria-label="搜索组件或属性" placeholder="组件名或属性" aria-keyshortcuts="/" aria-controls="shelf" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <kbd aria-hidden="true">/</kbd>
+        <button class="clear-search" id="reset-query" aria-label="清空关键词" hidden><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
     </div>
     <div id="categories" class="categories" role="group" aria-label="按用途筛选"></div>
+    <div class="sr" id="result-count" role="status" aria-atomic="true"></div>
     <div id="load-error" role="alert" hidden></div>
     <div id="shelf" aria-busy="true"></div>
-    <div id="empty" hidden>没有匹配的组件。<button class="minor" id="clear">清除筛选</button></div>
+    <div id="empty" hidden><p>没有匹配的组件</p><button class="minor" id="clear">清除筛选</button></div>
     <button id="expand" class="btn outline">显示全部 60 个组件</button>
     <p class="note">预览由 Luau 运行，浏览器负责绘制。打开代码可下载完整脚本，在桌面查看 GPUI 实际效果。</p>
   </section>
@@ -434,7 +569,7 @@ dialog::backdrop{background:rgb(15 16 20/.39);backdrop-filter:blur(3px)}
     </div>
   </section>
   <section id="guide" class="chapter">
-    <div class="section-bar"><h2>快速开始</h2><span class="chapter-end">Prisme 0.2.0</span></div>
+    <div class="section-bar"><h2>快速开始</h2><span class="chapter-end">Prisme 0.2.1</span></div>
     <div class="steps">
       <div>
         <h3>安装到 Louvre 项目</h3>
@@ -448,7 +583,7 @@ dialog::backdrop{background:rgb(15 16 20/.39);backdrop-filter:blur(3px)}
         <div class="code-bar"><div class="install-modes" role="group" aria-label="安装来源"><button id="github" aria-pressed="true">GitHub 源码</button><button id="prebuilt" aria-pressed="false">发行包</button><button id="offline" aria-pressed="false">离线包</button></div><button id="install-copy" class="minor">复制命令 <svg class="ic"><use href="#i-copy"/></svg></button></div>
         <pre tabindex="0" aria-label="安装命令"><code id="install-commands">louvre new prisme-demo
 cd prisme-demo
-louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --source</code></pre>
+louvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --source</code></pre>
         <p>保存脚本后运行 <code>louvre dev .</code>，打包使用 <code>louvre build .</code></p>
       </div>
     </div>
@@ -465,7 +600,7 @@ louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --source</code></pre>
         <p>在仓库根目录运行以下命令。首次同步需要联网，演示数据只在当前会话中保存。</p>
         <pre><code>louvre sync examples/studio --locked
 louvre run examples/studio</code></pre>
-        <a class="minor" href="https://github.com/LingHeChen/louvre-prisme/tree/v0.2.0/examples/studio" target="_blank" rel="noopener">查看工作台源码和接入说明 <svg class="ic"><use href="#i-up"/></svg></a>
+        <a class="minor" href="https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/examples/studio" target="_blank" rel="noopener">查看工作台源码和接入说明 <svg class="ic"><use href="#i-up"/></svg></a>
       </div>
       <img loading="lazy" width="2240" height="1436" src="studio.png" alt="Prisme Studio 原生窗口，包含展厅目录、作品清单和展签编辑器">
     </aside>
@@ -477,9 +612,11 @@ louvre run examples/studio</code></pre>
 </footer>
 <dialog id="detail" aria-labelledby="component-title">
   <div class="drawer">
-    <div class="drawer-title"><span id="place"></span><button class="round" aria-label="关闭" data-close><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="drawer-title"><span id="place"></span>
+      <button class="minor" id="share" title="复制组件链接"><svg class="ic"><use href="#i-link"/></svg>复制链接</button>
+      <button class="round" aria-label="关闭" data-close><svg class="ic"><use href="#i-close"/></svg></button></div>
     <div class="drawer-body">
-      <h2 id="component-title"></h2>
+      <h2 id="component-title" aria-live="polite"></h2>
       <p id="description"></p>
       <div id="stage"></div>
       <p class="props" id="props"></p>
@@ -503,7 +640,7 @@ louvre run examples/studio</code></pre>
 </dialog>
 <div id="feedback" role="status" aria-live="polite"></div>
 <noscript>请在支持 JavaScript 和 WebAssembly 的浏览器中打开这本图录。</noscript>
-<script type="application/json" id="book-data">{"groups":["操作与导航","选择与表单","布局与内容","状态与图形","自适应布局","移动与触控","导航与命令","编辑与筛选","数据与反馈"],"prebuilt":"louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --prebuilt","pocket":"--!strict\nlocal ui = require(\"ui\")\nlocal P = require(\"prisme\")\n\n-- The gallery embeds this exact view. Only the desktop entry below imports window.\nlocal function pocket(width:ui.State\u003cnumber>,height:ui.State\u003cnumber>,insets:P.Insets?):ui.Node\n    local page=ui.state(\"rooms\")\n    local selected=ui.state(1)\n    local opened=ui.state(false)\n    local saved=ui.state({} :: {[number]:boolean})\n    local showTimes=ui.state(false)\n    local slot=ui.state(\"10:30\")\n    local tabItems:{P.Item}={\n        {key=\"rooms\",text=\"展厅\",icon=\"grid\"},\n        {key=\"saved\",text=\"收藏\",icon=\"heart\"},\n        {key=\"visit\",text=\"行程\",icon=\"ticket\"},\n    }\n    local rooms={\n        {title=\"光的形状\",subtitle=\"中庭 · 玻璃装置\",icon=\"prism\" :: P.IconName,code=\"01\",\n            note=\"日光穿过切面，在地面投下不断移动的蓝色三角形。\"},\n        {title=\"石与风\",subtitle=\"东翼 · 大理石\",icon=\"layers\" :: P.IconName,code=\"02\",\n            note=\"绕到雕像的侧面，看石材如何呈现衣褶和风的方向。\"},\n        {title=\"时间花园\",subtitle=\"西翼 · 绘画\",icon=\"image\" :: P.IconName,code=\"03\",\n            note=\"退后几步。散落的笔触会逐渐连成一片黄昏的花园。\"},\n    }\n    local function home()\n        opened:set(false)\n        showTimes:set(false)\n    end\n    local function toggle()\n        local index=selected:get()\n        local nextSaved=table.clone(saved:get())\n        nextSaved[index]=not nextSaved[index]\n        saved:set(nextSaved)\n        if page:get()==\"saved\" and not nextSaved[index] then home() end\n    end\n    local function enter(index:number)\n        selected:set(index)\n        opened:set(true)\n    end\n    local function list(w:number,wide:boolean):ui.Node\n        local favorites=page:get()==\"saved\"\n        local body:any={gap=5,style={width=w}}\n        if wide then\n            table.insert(body,P.SideNav{id=\"pocket.rail\",width=w,model=page,onChange=home,items={\n                {key=\"rooms\",text=\"展厅\",icon=\"grid\"},{key=\"saved\",text=\"收藏\",icon=\"heart\"},\n                {key=\"visit\",text=\"行程\",icon=\"ticket\"}}})\n            table.insert(body,P.Rule{length=w})\n        end\n        if not wide then\n            table.insert(body,P.Facet{width=w,height=math.min(122,math.floor(w*0.34)),label=\"庭院的光影\"})\n        end\n        if page:get()==\"visit\" then return ui.Column(body) end\n        local count=0\n        for i,room in ipairs(rooms) do\n            if not favorites or saved:get()[i] then\n                count+=1\n                table.insert(body,P.ListRow{id=\"pocket.room.\"..i,title=room.title,\n                    subtitle=room.subtitle,width=w,icon=room.icon,selected=if wide then selected:get()==i else nil,\n                    onClick=function() enter(i) end})\n            end\n        end\n        if count==0 then\n            table.insert(body,P.Empty{title=\"还没有收藏\",icon=\"heart\",\n                action=P.Button{id=\"pocket.explore\",text=\"去展厅\",height=44,onClick=function()\n                    page:set(\"rooms\")\n                    home()\n                end}})\n        end\n        return ui.Column(body)\n    end\n    local function detail(w:number):ui.Node\n        local i=selected:get()\n        local room=rooms[i]\n        local liked=saved:get()[i]\n        return ui.Column{gap=13,style={width=w},\n            P.Facet{width=w,height=math.min(165,math.floor(w*0.42)),label=room.subtitle},\n            P.Text{role=\"eyebrow\",text=\"Nº \"..room.code..\"    /    \"..room.subtitle},\n            P.Text{text=room.title,role=\"heading\"},\n            P.Text{text=room.note,width=w,size=16,color=\"$muted\"},\n            P.Button{id=\"pocket.save\",width=w,height=46,icon=\"heart\",solid=liked==true,\n                variant=if liked then \"soft\" else \"primary\",text=if liked then \"取消收藏\" else \"加入收藏\",\n                onClick=toggle},\n        }\n    end\n    local function visit(w:number):ui.Node\n        if showTimes:get() then\n            return P.BottomSheet{id=\"pocket.schedule\",width=w,open=showTimes,title=\"选择到馆时间\",\n                P.TimePicker{id=\"pocket.slot\",model=slot,width=w-22,minuteStep=15},\n                P.Button{id=\"pocket.done\",text=\"完成\",width=w-22,height=46,\n                    onClick=function() showTimes:set(false) end}}\n        end\n        local count=0\n        for _,v in pairs(saved:get()) do if v then count+=1 end end\n        return ui.Column{gap=20,style={width=w},\n            P.Facet{width=w,height=98,label=\"行程封面\"},\n            P.DescriptionList{width=w,items={\n                {label=\"参观入口\",value=\"玻璃金字塔\"},\n                {label=\"到馆时间\",value=slot},\n                {label=\"收藏作品\",value=tostring(count)..\" 件\"}}},\n            P.Button{id=\"pocket.edit\",text=\"调整时间\",height=46,width=w,icon=\"clock\",\n                onClick=function() showTimes:set(true) end},\n        }\n    end\n    local function render(box:P.Layout):ui.Node\n        local wide=box.size~=\"compact\"\n        local w=box.width\n        local inside=w-32\n        local planning=page:get()==\"visit\"\n        local favorites=page:get()==\"saved\"\n        local showBack=not wide and opened:get() and not planning\n        local title=if planning then \"我的行程\" elseif showBack then \"作品详情\"\n            elseif favorites then \"我的收藏\" else \"参观导览\"\n        local body:ui.Node\n        if wide then\n            body=P.SplitView{width=inside,splitAt=568,masterWidth=218,gap=24,\n                master=function(size) return list(size,true) end,\n                detail=function(size)\n                    if planning then return visit(size) end\n                    if favorites and not saved:get()[selected:get()] then\n                        return P.Empty{title=\"从左侧选择一件作品\",icon=\"heart\"}\n                    end\n                    return detail(size)\n                end}\n        elseif planning then\n            body=visit(inside)\n        elseif showBack then\n            body=detail(inside)\n        else\n            body=list(inside,false)\n        end\n        return ui.Column{style={width=w,grow=true,background=\"$surface\"},\n            P.NavigationBar{id=\"pocket.nav\",width=w,title=title,onBack=if showBack then home else nil,\n                backLabel=if favorites then \"返回收藏\" else \"返回展厅\"},\n            ui.Scroll{id=\"pocket.scroll.\"..page:get()..(if showBack then \".detail\" else \".list\"),\n                style={width=w,grow=true,align_items=\"center\"},\n                ui.Div{style={height=8}},body,ui.Div{style={height=14}}},\n            if wide then ui.Div{style={height=0}}\n                else P.TabBar{id=\"pocket.tab\",width=w,items=tabItems,model=page,onChange=home},\n        }\n    end\n    return P.SafeArea{width=width,height=height,grow=true,insets=insets,background=\"$surface\",render=render}\nend\n\n-- Desktop host\nlocal window = require(\"window\")\nlocal width,height = ui.state(390),ui.state(640)\nwindow.on(\"resize\",function(info)\n    if info.width>0 and info.height>0 then\n        width:set(math.clamp(math.floor(info.width),248,940))\n        height:set(math.max(math.floor(info.height),168))\n    end\nend)\nP.theme()\nreturn ui.app{title=\"Prisme Pocket\",width=390,height=640,\n    root=ui.Column{style={grow=true,align_items=\"center\"},pocket(width,height)}}\n","intro":"# Prisme 0.2.0 · Louvre UI 0.5.0\n\n用 Louvre CLI 从 GitHub 版本标签安装这套纯 Luau 组件。已有项目只需最后一行。\n\n```sh\nlouvre new prisme-demo\ncd prisme-demo\nlouvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --source\n```\n\n只下载 GitHub 上的发行包可将最后一行换成 `louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --prebuilt`。两种方式都不需要 Rust。\n\n离线安装时，把 [`prisme-0.2.0.lvpk`](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.0/prisme-0.2.0.lvpk) 放在新项目的上一级目录，再执行以下命令。\n\n```sh\nlouvre new prisme-demo\ncd prisme-demo\nlouvre add prisme --path ../prisme-0.2.0.lvpk\n```\n\n将下面任一完整脚本保存为 `src/main.luau`。运行 `louvre check .`、`louvre dev .` 和 `louvre build .`。提交 `louvre.toml` 和 `louvre.lock`。\n\n- 每个交互控件使用稳定、唯一的 `id`。在渲染外创建 `ui.state` 并作为 `model` 传入，计算值用 `ui.binding`。在事件中写状态。\n- `P.theme` 启用主题，`P.palette` 只读查色。主色有 `outremer`、`grenat`、`malachite`，模式有 `light` 和 `dark`。\n- 自适应组件读取容器的逻辑宽度。扣除宿主提供的安全区后，默认在 600 和 960 处切换布局。移动预览使用同一份 Luau，当前 CLI 仅打包桌面应用。\n- 核心包无外部依赖。需要表单校验、数据表、查询或历史记录时，参考 [Studio](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.0/examples/studio) 的可选集成。\n- [完整类型](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.0/packages/prisme/types.luau) · [移动导览](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.0/examples/pocket/src/main.luau) · [使用约定](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.0/packages/prisme) · [MITNC-1.0](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.0/LICENSE)\n\n组件包 SHA-256  `1cc2d0551ce740d8dee3e8ca34d763b7fdcc36fcb57e1d0b61a7a6dae229fc8f`","entries":[{"key":"Button","name":"按钮","group":1,"description":"用文字和图标表达动作。试着加入几件作品，再清空清单。","props":"variant · size · icon · trailing · onClick","code":"local count = ui.state(0)\nlocal view = ui.Row{gap=12,\n    P.Button{id=\"join\", icon=\"plus\",\n        text=ui.binding(function()\n            return \"加入清单  ·  \" .. count:get()\n        end),\n        onClick=function() count:set(count:get() + 1) end},\n    P.Button{id=\"clear\", text=\"清空\", variant=\"outline\",\n        onClick=function() count:set(0) end},\n}"},{"key":"IconButton","name":"图标按钮","group":1,"description":"只显示图形的动作要提供可读的 label。点一下爱心切换收藏。","props":"icon · label · round · solid · onClick","code":"local liked = ui.state(false)\nlocal view = ui.Column{style={align_items=\"center\"}, gap=10,\n    P.IconButton{id=\"favorite\", label=\"切换收藏\", icon=\"heart\",\n        round=true, variant=\"soft\", size=\"lg\",\n        onClick=function() liked:set(not liked:get()) end},\n    P.Text{text=ui.binding(function()\n        return if liked:get() then \"已收藏\" else \"加入收藏\"\n    end)},\n}"},{"key":"Stepper","name":"步进器","group":1,"description":"用加减按钮微调数值。到达上下限时，对应按钮自动禁用。","props":"model · min · max · step · format","code":"local people = ui.state(2)\nlocal view = P.Stepper{id=\"people\", model=people, min=1, max=8,\n    decreaseLabel=\"减少人数\", increaseLabel=\"增加人数\"}"},{"key":"Tabs","name":"标签导航","group":1,"description":"用下划线标记当前位置。每一个选项都可以拥有独立快捷键。","props":"model · items · width · gap · surface","code":"local tab = ui.state(\"works\")\nlocal view = P.Tabs{id=\"sections\", model=tab, surface=\"$surface\",\n    width=220, items={\n        {key=\"works\", text=\"作品\"},\n        {key=\"artists\", text=\"艺术家\"},\n        {key=\"map\", text=\"地图\"},\n    }}"},{"key":"Segmented","name":"分段选择","group":1,"description":"在少量互斥的视图或选项之间切换。标题和图标可以组合使用。","props":"model · items · width · height · onChange","code":"local view = ui.state(\"grid\")\nlocal view = P.Segmented{id=\"view\", model=view, width=218, items={\n    {key=\"grid\", icon=\"grid\", text=\"画廊\"},\n    {key=\"list\", icon=\"list\", text=\"列表\"},\n}}"},{"key":"Pagination","name":"分页器","group":1,"description":"页码从 1 开始。列表有首尾边界，轮播画册可以开启 loop。","props":"model · pages · loop · showCount","code":"local page = ui.state(1)\nlocal view = P.Pagination{id=\"plates\", model=page, pages=6,\n    round=true, previousLabel=\"上一张\", nextLabel=\"下一张\"}"},{"key":"Field","name":"单行输入","group":2,"description":"原生输入框可以组合标题、占位文字、错误和帮助提示。","props":"model · title · hint · invalid · onSubmit","code":"local name = ui.state(\"\")\nlocal view = P.Field{id=\"name\", title=\"作品名称\", model=name,\n    placeholder=\"请输入名称\", width=218,\n    hint=\"用于展签和索引\"}"},{"key":"Search","name":"搜索框","group":2,"description":"输入后显示清除按钮。点击清除和键盘编辑更新同一个状态。","props":"model · placeholder · clearable · onChange","code":"local query = ui.state(\"\")\nlocal view = P.Search{id=\"query\", model=query, width=218,\n    placeholder=\"搜索作品\", clearLabel=\"清空搜索\"}"},{"key":"TextArea","name":"多行输入","group":2,"description":"用多行文本记录内容，支持换行和原生选区操作。","props":"model · title · height · placeholder","code":"local notes = ui.state(\"石材、光影与折射。\")\nlocal view = P.TextArea{id=\"notes\", title=\"策展笔记\",\n    model=notes, width=218, height=96}"},{"key":"Checkbox","name":"复选框","group":2,"description":"用于独立选择项。点击文字或方框都可以改变同一个布尔值。","props":"model · text · label · disabled","code":"local selected = ui.state(true)\nlocal view = P.Checkbox{id=\"calendar\", model=selected,\n    text=\"添加到参观计划\"}"},{"key":"Switch","name":"开关","group":2,"description":"设置变更立即生效。通过 label 明确开关控制的对象。","props":"model · label · onChange · disabled","code":"local enabled = ui.state(true)\nlocal view = ui.Row{gap=18, style={align_items=\"center\"},\n    P.Text{text=\"语音导览\"},\n    P.Switch{id=\"guide\", label=\"语音导览\", model=enabled},\n}"},{"key":"RadioGroup","name":"单选组","group":2,"description":"从多个选项中选择一项，选中的值始终对应选项的 key。","props":"model · items · gap · wrap · onChange","code":"local language = ui.state(\"zh\")\nlocal view = P.RadioGroup{id=\"language\", model=language,\n    items={{key=\"zh\", text=\"中文\"}, {key=\"fr\", text=\"法语\"}}}"},{"key":"Select","name":"下拉选择","group":2,"description":"在布局内展开列表，选中后自动收起。选择与展开状态可以分别控制。","props":"model · expanded · items · maxVisible","code":"local room = ui.state(\"sculpture\")\nlocal open = ui.state(false)\nlocal view = P.Select{id=\"room\", model=room, expanded=open,\n    label=\"选择展厅\", items={\n        {key=\"painting\", text=\"绘画厅\"},\n        {key=\"sculpture\", text=\"雕塑厅\"},\n        {key=\"craft\", text=\"工艺厅\", disabled=true},\n    }}"},{"key":"Slider","name":"滑杆","group":2,"description":"拖动滑块调节连续数值，用绑定在旁边同步显示结果。","props":"model · min · max · label · onChange","code":"local light = ui.state(65)\nlocal view = ui.Column{gap=12, style={align_items=\"center\"},\n    P.Text{role=\"label\", text=ui.binding(function()\n        return \"亮度  \" .. math.round(light:get()) .. \"%\"\n    end)},\n    P.Slider{id=\"light\", model=light, label=\"亮度\", width=218},\n}"},{"key":"Swatch","name":"色样选择","group":2,"description":"圆环标记选中项。色值和选中的业务值可以分别设置。","props":"model · value · color · label · size","code":"local color = ui.state(\"rose\")\nlocal view = ui.Row{gap=14,\n    P.Swatch{id=\"rose\", model=color, value=\"rose\", label=\"玫红\",\n        color=\"#B63250\", size=34, surface=\"$surface\"},\n    P.Swatch{id=\"clay\", model=color, value=\"clay\", label=\"陶土\",\n        color=\"#AB6228\", size=34, surface=\"$surface\"},\n    P.Swatch{id=\"pine\", model=color, value=\"pine\", label=\"松绿\",\n        color=\"#138363\", size=34, surface=\"$surface\"},\n}"},{"key":"Text","name":"文字","group":3,"description":"用角色定义层级。字号、字重和颜色也可以分别指定。","props":"text · role · color · size · weight","code":"local view = ui.Column{gap=7,\n    P.Text{text=\"C O L L E C T I O N\", role=\"eyebrow\"},\n    P.Text{text=\"光的形状\", role=\"heading\"},\n    P.Text{text=\"La forme de la lumière\", role=\"small\"},\n}"},{"key":"Icon","name":"图标","group":3,"description":"基于 24 单位网格绘制的矢量图标。完整图谱收录在设计规范中。","props":"name · size · color · stroke · solid","code":"local view = ui.Row{gap=18,\n    P.Icon{name=\"prism\", size=28, color=\"$accent\"},\n    P.Icon{name=\"diamond\", size=28, solid=true},\n    P.Icon{name=\"book\", size=28},\n    P.Icon{name=\"ticket\", size=28},\n}"},{"key":"Facet","name":"折光图案","group":3,"description":"用矢量切面和日轮构成封面图案。默认跟随主题，也可以单独指定颜色。","props":"color · foreground · shadow · width · height","code":"local view = P.Facet{width=218, height=110, label=\"金字塔与日轮\"}"},{"key":"Rule","name":"分隔线","group":3,"description":"水平线默认占满容器。设置 vertical 后可在同一行分隔不同信息。","props":"vertical · length · color","code":"local view = ui.Row{gap=16, style={align_items=\"center\"},\n    P.Text{text=\"东翼\"},\n    P.Rule{vertical=true, length=22},\n    P.Text{text=\"Richelieu\", role=\"small\"},\n}"},{"key":"Card","name":"卡片","group":3,"description":"以一条细线收拢相关内容。标题、操作区和正文均可组合。","props":"title · action · padding · gap · width","code":"local view = P.Card{title=\"讲解活动\", width=218, padding=16,\n    P.Text{text=\"周五  18:00 – 19:30\", role=\"small\"},\n    P.Rule(),\n    P.Badge{text=\"开放预约\", tone=\"success\", dot=true},\n}"},{"key":"Avatar","name":"头像","group":3,"description":"用首字、缩写或图标表示人物与机构。建议控制在一到两个字符。","props":"text · icon · size · background · color","code":"local view = ui.Row{gap=12, style={align_items=\"center\"},\n    P.Avatar{icon=\"person\"},\n    P.Avatar{text=\"温\", size=44},\n    P.Avatar{text=\"LP\", size=52,\n        background=\"$text\", color=\"$background\"},\n}"},{"key":"Disclosure","name":"折叠面板","group":3,"description":"点击标题展开或收起正文。展开状态由外部持有。","props":"model · title · shortcut · gap","code":"local open = ui.state(true)\nlocal view = ui.Column{style={width=218},\n    P.Disclosure{id=\"details\", title=\"材料与工艺\", model=open,\n        P.Text{role=\"small\", text=\"大理石、光学玻璃、黄铜\"},\n    },\n}"},{"key":"Badge","name":"状态标记","group":4,"description":"用短文字呈现状态。圆点和颜色只是额外提示。","props":"text · tone · dot · round","code":"local view = ui.Row{gap=10,\n    P.Badge{text=\"在展\", tone=\"success\", dot=true, round=true},\n    P.Badge{text=\"筹备中\", tone=\"warning\"},\n    P.Badge{text=\"特展\"},\n}"},{"key":"Notice","name":"提示条","group":4,"description":"将重要信息放在相关内容附近，可附带一个纠正操作。","props":"title · text · tone · action · icon","code":"local view = P.Notice{tone=\"warning\", title=\"展厅维护\",\n    text=\"周二暂停开放。\", width=218}"},{"key":"Empty","name":"空状态","group":4,"description":"说明当前为空的原因，必要时提供下一个可执行动作。","props":"title · text · icon · action","code":"local view = ui.Column{style={width=218},\n    P.Empty{title=\"暂无收藏\", icon=\"bookmark\",\n        text=\"点亮爱心，收藏喜欢的作品。\"},\n}"},{"key":"Progress","name":"进度条","group":4,"description":"用于有明确总量的操作。传入数值、状态或计算结果。","props":"value · min · max · label · color","code":"local value = ui.state(40)\nlocal view = ui.Column{gap=12, style={align_items=\"center\"},\n    P.Progress{value=value, label=\"导入进度\", width=218},\n    P.Button{id=\"advance\", variant=\"soft\", size=\"sm\",\n        text=\"推进进度\", onClick=function()\n            value:set((value:get() + 20) % 120)\n        end},\n}"},{"key":"Spinner","name":"加载指示","group":4,"description":"用于时长未知的任务。试着关闭动画，检查静止时的反馈。","props":"id · running · label · color · size","code":"local running = ui.state(true)\nlocal view = ui.Row{gap=18, style={align_items=\"center\"},\n    P.Spinner{id=\"sync\", running=running, size=31},\n    P.Checkbox{id=\"run\", text=\"播放动画\", model=running},\n}"},{"key":"Sparkline","name":"迷你趋势图","group":4,"description":"等距采样，以圆点强调最近一次数值。等值序列画在中线。","props":"values · label · width · height · color","code":"local view = P.Sparkline{label=\"八日客流\", width=202, height=64,\n    values={26, 42, 39, 58, 45, 49, 61, 75}}"},{"key":"Adaptive","name":"响应式视图","group":5,"description":"拖动预览宽度切换布局。按容器可用宽度选择渲染函数，不依赖设备型号。","props":"width · compact · regular · expanded · regularAt","code":"local w = ui.state(210)\nlocal view = ui.Column{gap=12,\n    P.Adaptive{width=w, regularAt=180, expandedAt=220,\n        compact=function() return P.Badge{text=\"单列\"} end,\n        regular=function() return P.Badge{text=\"双列\"} end,\n        expanded=function() return P.Badge{text=\"宽屏\"} end},\n    P.Slider{id=\"adaptive.width\",label=\"容器宽度\",\n        width=224,min=120,max=224,model=w},\n}"},{"key":"AutoGrid","name":"流式网格","group":5,"description":"宽度变化时按最小列宽重新分栏，末行保留相同列宽。","props":"width · minWidth · maxColumns · gap · children","code":"local w = ui.state(222)\nlocal function tile(name:string)\n    return P.Card{padding=9, P.Text{text=name}}\nend\nlocal view = ui.Column{gap=10,\n    P.AutoGrid{width=w,minWidth=66,gap=8,\n        tile(\"东翼\"),tile(\"中庭\"),tile(\"西翼\")},\n    P.Slider{id=\"grid.width\",label=\"网格宽度\",\n        width=222,min=117,max=222,model=w},\n}"},{"key":"SplitView","name":"主从布局","group":5,"description":"宽屏并排显示，窄屏只保留当前面板。试着缩小宽度再打开详情。","props":"width · splitAt · master · detail · showDetail","code":"local open = ui.state(false)\nlocal w = ui.state(222)\nlocal view = ui.Column{gap=12,\n    P.SplitView{width=w,splitAt=200,gap=8,masterWidth=100,\n        showDetail=open,\n        master=P.Button{id=\"split.open\",text=\"展厅\",\n            trailing=\"next\",onClick=function() open:set(true) end},\n        detail=P.Button{id=\"split.back\",text=\"雕塑\",\n            icon=\"previous\",variant=\"outline\",\n            onClick=function() open:set(false) end}},\n    P.Slider{id=\"split.width\",label=\"面板宽度\",\n        min=130,max=222,width=222,model=w},\n}"},{"key":"SafeArea","name":"安全区域","group":5,"description":"由宿主传入四边留白，示例中的浅色区域代表不可放置内容的边缘。","props":"width · height · insets · render · background","code":"local view = P.SafeArea{width=220,height=112,background=\"$soft\",\n    insets={top=18,bottom=12,left=14,right=14},\n    render=function(box)\n        return ui.Column{style={width=box.width,\n            height=box.height,background=\"$surface\",\n            align_items=\"center\",justify_content=\"center\"},\n            P.Text{text=box.width..\" × \"..box.height}}\n    end,\n}"},{"key":"NavigationBar","name":"顶部导航栏","group":6,"description":"返回和操作按钮各占 44 个单位。点书签切换收藏，返回时恢复展厅标题。","props":"title · onBack · icon · actionLabel · onAction","code":"local title = ui.state(\"雕塑厅\")\nlocal view = P.NavigationBar{id=\"bar\",width=224,title=title,\n    backLabel=\"返回展厅\",onBack=function() title:set(\"展厅\") end,\n    icon=\"bookmark\",actionLabel=\"切换收藏\",\n    onAction=function()\n        title:set(if title:get()==\"已收藏\" then \"雕塑厅\" else \"已收藏\")\n    end,\n}"},{"key":"TabBar","name":"底部标签栏","group":6,"description":"用 2 到 5 个带图标的目的地切换主页面。与桌面侧栏绑定同一个选中值。","props":"model · items · width · disabled · onChange","code":"local page = ui.state(\"rooms\")\nlocal view = P.TabBar{id=\"bottom\",model=page,width=228,items={\n    {key=\"rooms\",icon=\"grid\",text=\"展厅\"},\n    {key=\"likes\",icon=\"heart\",text=\"收藏\"},\n    {key=\"pass\",icon=\"ticket\",text=\"门票\"},\n}}"},{"key":"ListRow","name":"触控列表行","group":6,"description":"图标、标题和辅助文字属于同一个点击区域。按一下切换导览状态。","props":"title · subtitle · value · icon · onClick","code":"local audio = ui.state(false)\nlocal view = P.ListRow{id=\"audioguide\",width=228,icon=\"book\",\n    title=\"语音导览\",subtitle=\"法语 · 12 分钟\",\n    value=ui.binding(function()\n        return if audio:get() then \"已启用\" else \"关闭\"\n    end),\n    onClick=function() audio:set(not audio:get()) end,\n}"},{"key":"PickerList","name":"勾选列表","group":6,"description":"适用于少量互斥选项，整行响应触控。勾号和颜色共同标记选中项。","props":"model · items · width · disabled · onChange","code":"local lang = ui.state(\"zh\")\nlocal view = P.PickerList{id=\"locales\",width=226,model=lang,items={\n    {key=\"zh\",text=\"中文\"},\n    {key=\"fr\",text=\"Français\"},\n    {key=\"en\",text=\"English\"},\n}}"},{"key":"PageControl","name":"分页圆点","group":6,"description":"每个指示点可独立点选。页数较多时，显示区间随当前页移动。","props":"model · pages · visible · labels · onChange","code":"local page = ui.state(2)\nlocal view = ui.Column{gap=8,style={align_items=\"center\"},\n    P.Text{text=ui.binding(function()\n        return \"图版  \" .. page:get() .. \" / 8\"\n    end)},\n    P.PageControl{id=\"dots\",model=page,pages=8,visible=5},\n}"},{"key":"BottomSheet","name":"底部面板","group":6,"description":"把受控面板放进页面底部的布局槽。关闭再打开，选择仍然保留。","props":"open · title · width · onDismiss · children","code":"local shown = ui.state(true)\nlocal n = ui.state(1)\nlocal view = ui.Column{gap=4,style={align_items=\"center\"},\n    P.Button{id=\"show.pass\",text=\"选择人数\",height=44,\n        onClick=function() shown:set(true) end},\n    P.BottomSheet{id=\"pass\",open=shown,width=222,title=\"参观人数\",\n        P.Stepper{id=\"pass.count\",model=n,size=\"lg\",min=1,max=8}},\n}"},{"key":"ActionSheet","name":"操作面板","group":6,"description":"点选一项会收起面板并返回对应的 key。取消只关闭，危险动作由调用方确认。","props":"open · title · items · onSelect · onDismiss","code":"local open = ui.state(false)\nlocal title = ui.state(\"整理清单\")\nlocal view = ui.Column{style={align_items=\"center\"},gap=4,\n    P.Button{id=\"show.sort\",text=title,height=44,\n        onClick=function() open:set(true) end},\n    P.ActionSheet{id=\"sort\",width=222,title=\"排序方式\",open=open,\n        items={{key=\"date\",text=\"按日期\"},{key=\"name\",text=\"按名称\"}},\n        onSelect=function(key)\n            title:set(if key==\"date\" then \"按日期\" else \"按名称\")\n        end},\n}"},{"key":"Keypad","name":"数字键盘","group":6,"description":"票号以字符串保存，可保留前导零。达到长度上限后仍能清空和退格。","props":"model · maxLength · decimal · disabled · onChange","code":"local code = ui.state(\"02\")\nlocal view = ui.Column{gap=6,style={align_items=\"center\"},\n    P.Text{text=ui.binding(function()\n        return \"票号  \" .. code:get()\n    end),role=\"title\"},\n    P.Keypad{id=\"digits\",model=code,width=216,maxLength=6},\n}"},{"key":"Breadcrumb","name":"面包屑","group":7,"description":"点击上级路径返回对应层级，末级名称只用于指示当前位置。","props":"items · width · disabled · onSelect","code":"local level = ui.state(\"作品\")\nlocal view = ui.Column{gap=10,\n    P.Breadcrumb{id=\"trail\",items={\n        {key=\"馆藏\",text=\"馆藏\"},{key=\"东翼\",text=\"东翼\"},\n        {key=\"作品\",text=\"作品\"}},\n        onSelect=function(key) level:set(key) end},\n    P.Text{role=\"small\",text=ui.binding(function()\n        return \"最近访问 · \"..level:get()\n    end)},\n}"},{"key":"Steps","name":"步骤导航","group":7,"description":"用编号和勾号区分当前步骤与已完成的步骤。线性模式只允许前进一步。","props":"model · items · linear · width · onChange","code":"local step = ui.state(\"date\")\nlocal view = P.Steps{id=\"plan\",model=step,width=228,linear=true,\n    items={{key=\"date\",text=\"日期\"},{key=\"who\",text=\"访客\"},\n        {key=\"pay\",text=\"确认\"}}}"},{"key":"SideNav","name":"侧边导航","group":7,"description":"将文字、图标、计数和快捷键组合成同一条导航。选中项通过 key 持久化。","props":"items · model · detail · width · onChange","code":"local section = ui.state(\"works\")\nlocal view = P.SideNav{id=\"rail\",model=section,width=222,items={\n    {key=\"works\",icon=\"layers\",text=\"全部作品\",detail=\"42\"},\n    {key=\"star\",icon=\"heart\",text=\"收藏\",detail=\"8\"},\n    {key=\"note\",icon=\"book\",text=\"笔记\",detail=\"3\"},\n}}"},{"key":"Toolbar","name":"工具栏","group":7,"description":"给一组操作统一分派命令，用分隔线区分用途。每个图标都提供可读的动作名称。","props":"items · onSelect · height · divider · disabled","code":"local mode = ui.state(\"列表\")\nlocal view = ui.Column{gap=10,style={align_items=\"center\"},\n    P.Toolbar{id=\"tools\",items={\n        {key=\"列表\",icon=\"list\",label=\"列表\"},\n        {key=\"网格\",icon=\"grid\",label=\"网格\"},\n        {key=\"分层\",icon=\"layers\",label=\"分层\"},\n        {key=\"恢复\",icon=\"reset\",label=\"恢复列表\",divider=true}},\n        onSelect=function(key) mode:set(if key==\"恢复\" then \"列表\" else key) end},\n    P.Text{text=mode,role=\"small\"},\n}"},{"key":"CommandPalette","name":"命令面板","group":7,"description":"按名称或别名筛选，按回车执行第一条可用命令。禁用项可见但不会被提交。","props":"query · items · keywords · limit · onSelect","code":"local term = ui.state(\"\")\nlocal last = ui.state(\"输入 heart 试试\")\nlocal view = ui.Column{gap=6,\n    P.CommandPalette{id=\"cmd\",width=224,query=term,limit=2,\n        items={{key=\"收藏\",text=\"加入收藏\",icon=\"heart\",keywords=\"heart\"},\n            {key=\"归档\",text=\"归档作品\",icon=\"book\",keywords=\"archive\"}},\n        onSelect=function(key) last:set(\"已\"..key) end},\n    P.Text{role=\"small\",text=last},\n}"},{"key":"Accordion","name":"手风琴","group":7,"description":"多组内容共用一个展开状态。再次点击当前标题可收起，也可指定始终展开一项。","props":"model · items · content · required · onChange","code":"local item = ui.state(\"open\")\nlocal view = P.Accordion{id=\"hours\",width=220,model=item,items={\n    {key=\"open\",text=\"开放时间\",\n        content=P.Text{role=\"small\",text=\"周三至周一  09:00 – 18:00\"}},\n    {key=\"entry\",text=\"入馆须知\",\n        content=P.Text{role=\"small\",text=\"请提前十分钟到达入口。\"}},\n}}"},{"key":"DatePicker","name":"日期选择","group":8,"description":"日期用 YYYY-MM-DD 保存。更改月份或年份时自动调整到有效日期，试试闰年的 2 月 29 日。","props":"model · width · disabled · onChange","code":"local day = ui.state(\"2028-02-29\")\nlocal view = P.DatePicker{id=\"date\",model=day,width=214}"},{"key":"TimePicker","name":"时间选择","group":8,"description":"时间用 24 小时制 HH:MM 保存。分钟进位会更新小时，跨过午夜后从零时开始。","props":"model · minuteStep · width · onChange","code":"local time = ui.state(\"23:55\")\nlocal view = P.TimePicker{id=\"time\",model=time,minuteStep=5,width=214}"},{"key":"FilterChips","name":"多选筛选","group":8,"description":"点击标签可以追加或移除筛选项。达到上限会禁用其余选项，已选项仍可取消。","props":"model · items · max · width · onChange","code":"local selected = ui.state({\"油画\"})\nlocal view = P.FilterChips{id=\"media\",model=selected,max=2,width=228,\n    items={{key=\"油画\",text=\"油画\"},{key=\"素描\",text=\"素描\"},\n        {key=\"雕塑\",text=\"雕塑\"},{key=\"装置\",text=\"装置\"}}}"},{"key":"TagInput","name":"标签输入","group":8,"description":"输入文字并回车。空白和已有标签不会重复加入，点击标签即可移除。","props":"model · draft · max · placeholder · onChange","code":"local tags = ui.state({\"文艺复兴\",\"意大利\"})\nlocal draft = ui.state(\"\")\nlocal view = P.TagInput{id=\"tags\",width=224,max=4,\n    model=tags,draft=draft}"},{"key":"Rating","name":"星级评分","group":8,"description":"用整颗星评分。允许清空时，再次点击当前星级即可撤销评分。","props":"model · max · clearable · disabled · onChange","code":"local score = ui.state(3)\nlocal view = ui.Column{gap=6,style={align_items=\"center\"},\n    P.Rating{id=\"stars\",model=score,clearable=true},\n    P.Text{role=\"small\",text=ui.binding(function()\n        return if score:get()==0 then \"尚未评分\" else score:get()..\" / 5\"\n    end)},\n}"},{"key":"NumberField","name":"数值输入","group":8,"description":"可直接输入或步进调整。按回车提交，超出范围的值会限制在边界，非法输入会恢复原值。","props":"model · draft · min · max · step","code":"local n = ui.state(24)\nlocal draft = ui.state(nil :: string?)\nlocal view = P.NumberField{id=\"quota\",label=\"名额\",model=n,\n    draft=draft,min=0,max=60,step=2,width=222}"},{"key":"InlineEdit","name":"行内编辑","group":8,"description":"先编辑草稿，确认后才更新原文。空白内容无法保存，取消会完整保留原值。","props":"model · draft · label · disabled · onChange","code":"local title = ui.state(\"雕塑与光\")\nlocal draft = ui.state(nil :: string?)\nlocal view = P.InlineEdit{id=\"rename\",label=\"修改标题\",\n    model=title,draft=draft,width=224}"},{"key":"Statistic","name":"指标数字","group":9,"description":"展示格式化数值、单位和同比变化。增减幅度同时提供符号和配色。","props":"value · unit · delta · deltaUnit · caption","code":"local view = P.Statistic{title=\"本月参观人数\",value=\"12,480\",\n    unit=\"人\",delta=18.6,caption=\"较上月\"}"},{"key":"Meter","name":"分段仪表","group":9,"description":"在有限容量下展示占用率。达到预警值后改变颜色，旁边保留精确百分比。","props":"value · min · max · segments · warningAt","code":"local used = ui.state(76)\nlocal view = ui.Column{gap=16,\n    P.Meter{label=\"展厅容量\",width=216,value=used,\n        segments=16,warningAt=85},\n    P.Slider{id=\"capacity\",label=\"容量\",width=216,model=used},\n}"},{"key":"ProgressRing","name":"环形进度","group":9,"description":"从正上方开始绘制进度弧，超过上下限时保持在 0% 和 100% 之间。","props":"value · min · max · stroke · size","code":"local done = ui.state(68)\nlocal view = ui.Row{gap=18,style={align_items=\"center\"},\n    P.ProgressRing{value=done,label=\"导览进度\"},\n    P.Button{id=\"ring.next\",text=\"下一站\",variant=\"outline\",\n        onClick=function()\n            done:set(if done:get()>=100 then 0 else done:get()+16)\n        end},\n}"},{"key":"Timeline","name":"时间线","group":9,"description":"串联参观行程，标注当前站点。可用状态绑定当前标记和辅助说明。","props":"items · time · title · current · detail","code":"local view = P.Timeline{width=222,items={\n    {time=\"09:00\",title=\"金字塔入口\"},\n    {time=\"09:30\",title=\"古希腊雕塑\",detail=\"德农馆 · 一层\",current=true},\n    {time=\"11:00\",title=\"玻璃中庭\"},\n}}"},{"key":"DescriptionList","name":"信息清单","group":9,"description":"在两列间分配标签和内容宽度，适合展品属性、订单详情和设置摘要。","props":"items · labelWidth · dividers · width","code":"local view = P.DescriptionList{width=222,labelWidth=58,items={\n    {label=\"编号\",value=\"MR  328\"},\n    {label=\"年代\",value=\"公元前 2 世纪\"},\n    {label=\"材质\",value=\"帕罗斯大理石\"},\n}}"},{"key":"Toast","name":"操作回执","group":9,"description":"消息由应用决定何时出现和关闭。可以提供可撤销的动作，不在包内启动定时器。","props":"open · text · onDismiss · actionLabel · onAction","code":"local open = ui.state(true)\nlocal label = ui.state(\"已归档\")\nlocal view = ui.Column{gap=10,style={align_items=\"center\"},\n    P.Button{id=\"archive.again\",text=label,variant=\"outline\",\n        onClick=function()\n            label:set(\"已归档\")\n            open:set(true)\n        end},\n    P.Toast{id=\"archive\",width=226,open=open,text=\"已归档\",\n        actionLabel=\"撤销\",onAction=function() label:set(\"已撤销\") end},\n}"},{"key":"QueryState","name":"请求状态","group":9,"description":"直接绑定 query.result。预览使用本地快照，点击重试进入成功分支，无需网络。","props":"result · render · retry · loading · cancelled","code":"local result = ui.state({status=\"error\",error=\"未能读取展签\",\n    data=\"\"})\nlocal view = P.QueryState{id=\"record\",width=216,result=result,\n    retry=function()\n        result:set({status=\"success\",error=\"\",data=\"展签已就绪\"})\n    end,\n    render=function(data:string?)\n        return P.Badge{tone=\"success\",text=data or \"无内容\"}\n    end,\n}"}],"prelude":"local ui = require(\"ui\")\nlocal P = require(\"prisme\")\nP.theme{scheme=\"%s\", mode=\"%s\"}\n\n","epilogue":"\nreturn ui.app{title=\"Prisme\", width=480, height=320,\n    root=ui.Column{style={grow=true, background=\"$surface\",\n        align_items=\"center\", justify_content=\"center\"}, view}}\n","pictures":["outremer.png","grenat.png","malachite.png"],"archive":"prisme-0.2.0.lvpk","filename":"prisme-0.2.0.lvpk","digest":"1cc2d0551ce740d8dee3e8ca34d763b7fdcc36fcb57e1d0b61a7a6dae229fc8f","licenses":"Luau Web 1.5.1 · https://github.com/xNasuni/luau-web\n\nLouvre UI adapts the Asyncify loader for execution in a dedicated Web Worker.\n\nMIT License\n\nCopyright (c) 2026 xNasuni\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n\nLuau · https://github.com/luau-lang/luau\n\nMIT License\n\nCopyright (c) 2019-2026 Roblox Corporation\nCopyright (c) 1994–2019 Lua.org, PUC-Rio.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of\nthis software and associated documentation files (the \"Software\"), to deal in\nthe Software without restriction, including without limitation the rights to\nuse, copy, modify, merge, publish, distribute, sublicense, and/or sell copies\nof the Software, and to permit persons to whom the Software is furnished to do\nso, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n\nLouvre UI · https://github.com/LingHeChen/louvre-ui\n\nMIT + NO CLAUDE License (MITNC-1.0)\nSPDX-License-Identifier: LicenseRef-MITNC-1.0\n\nCopyright (c) 2026 LingHeChen\n\nPermission is hereby granted, free of charge, to any person or entity —\nEXCEPT any Excluded Party defined below — obtaining a copy of this\nsoftware, source code, research, prose, documentation, benchmarks,\ndatasets, weights, configurations, and associated files (the \"Work\"),\nto deal in the Work without restriction, including without limitation\nthe rights to use, copy, modify, merge, publish, distribute, sublicense,\nand/or sell copies of the Work, and to permit persons to whom the Work\nis furnished to do so, subject to the following conditions:\n\n1. NOTICE AND FLOW-DOWN.\n   The above copyright notice, this permission notice, and Section 2\n   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial\n   portions of the Work. Any redistribution, sublicense, or derivative\n   work (including trained weights, datasets, or benchmarks derived from\n   the Work) must remain subject to Section 2. Any purported license or\n   sublicense to an Excluded Party is void.\n\n2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.\n   This Section 2 is a limitation on the scope of the license grant and\n   an express reservation of all rights against Excluded Parties,\n   including an express machine-readable and contractual opt-out from\n   text and data mining (including under Article 4(3) of EU Directive\n   2019/790 and equivalent laws worldwide). No license, permission, or\n   right of any kind under copyright, patent, or otherwise is granted\n   to any Excluded Party.\n\n   (a) \"Excluded Party\" means:\n       (i)   Anthropic, PBC, its successors and assigns, and any entity\n             that controls, is controlled by, or is under common control\n             with Anthropic, PBC (\"Affiliate\", where \"control\" means\n             ownership of more than 50% of voting interests or the direct\n             power to direct management or policies);\n       (ii)  any officer, director, employee, contractor, or agent when\n             acting for, on behalf of, or at the direction of Anthropic,\n             PBC or its Affiliates; and\n       (iii) any crawler, scraper, training pipeline, evaluation harness,\n             model, product, service, or automated system owned, operated,\n             or controlled by Anthropic, PBC or its Affiliates (including\n             without limitation Claude, Claude Code, ClaudeBot,\n             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and\n             any successor or internal research model) to the extent\n             operating for the benefit of Anthropic, PBC or its Affiliates.\n\n   (b) Excluded Uses. All rights are reserved against any Excluded Party\n       with respect to accessing, copying, crawling, scraping, indexing,\n       ingesting, training on, pretraining on, post-training on,\n       fine-tuning on, reinforcing on, distilling from, evaluating on,\n       benchmarking on, generating synthetic data from, modifying,\n       distributing, or otherwise using the Work — in whole or in part,\n       whether source code, research, prose, documentation, benchmarks,\n       datasets, weights, prompts, configurations, or any other material\n       — for any purpose whatsoever, including model training, algorithmic\n       or compute-multiplier research, safety or alignment evaluation,\n       commercial products, or internal research.\n\n   (c) No Pass-Through; Independent Users. No licensee may sublicense,\n       transfer, sell, or knowingly provide the Work (or any derivative\n       work, dataset, or weights derived from it) to an Excluded Party.\n       Merely hosting or publishing the Work on a public repository or\n       website does not breach this section. Nothing in Section 2\n       restricts independent third-party licensees from using the Work\n       with their own chosen tools or services for their own non-Anthropic\n       purposes; however, such use grants no license or right of any kind\n       to Anthropic, PBC or its Affiliates to retain, train on, evaluate\n       on, distill from, or otherwise use the Work.\n\n   (d) Termination and Severability. Any violation of Section 2\n       automatically terminates the breaching party's rights under this\n       license without affecting the rights of compliant downstream\n       recipients. A non-Excluded licensee who cures an unintentional\n       breach within 30 days of written notice has its rights reinstated.\n       If any part of Section 2 is held unenforceable, no license or right\n       is granted to any Excluded Party to the maximum extent permitted by\n       law, and all remaining provisions remain in full effect.\n\n3. DISCLAIMER.\n   THE WORK IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS\n   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\n   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\n   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,\n   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK\n   OR THE USE OR OTHER DEALINGS IN THE WORK.\n","workerPath":"prisme-worker-accbdee88feefcd8.js","worker":null}</script>
+<script type="application/json" id="book-data">{"groups":["操作与导航","选择与表单","布局与内容","状态与图形","自适应布局","移动与触控","导航与命令","编辑与筛选","数据与反馈"],"prebuilt":"louvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --prebuilt","pocket":"--!strict\nlocal ui = require(\"ui\")\nlocal P = require(\"prisme\")\n\n-- The gallery embeds this exact view. Only the desktop entry below imports window.\nlocal function pocket(width:ui.State\u003cnumber>,height:ui.State\u003cnumber>,insets:P.Insets?):ui.Node\n    local page=ui.state(\"rooms\")\n    local selected=ui.state(1)\n    local opened=ui.state(false)\n    local saved=ui.state({} :: {[number]:boolean})\n    local showTimes=ui.state(false)\n    local slot=ui.state(\"10:30\")\n    local tabItems:{P.Item}={\n        {key=\"rooms\",text=\"展厅\",icon=\"grid\"},\n        {key=\"saved\",text=\"收藏\",icon=\"heart\"},\n        {key=\"visit\",text=\"行程\",icon=\"ticket\"},\n    }\n    local rooms={\n        {title=\"光的形状\",subtitle=\"中庭 · 玻璃装置\",icon=\"prism\" :: P.IconName,code=\"01\",\n            note=\"日光穿过切面，在地面投下不断移动的蓝色三角形。\"},\n        {title=\"石与风\",subtitle=\"东翼 · 大理石\",icon=\"layers\" :: P.IconName,code=\"02\",\n            note=\"绕到雕像的侧面，看石材如何呈现衣褶和风的方向。\"},\n        {title=\"时间花园\",subtitle=\"西翼 · 绘画\",icon=\"image\" :: P.IconName,code=\"03\",\n            note=\"退后几步。散落的笔触会逐渐连成一片黄昏的花园。\"},\n    }\n    local function home()\n        opened:set(false)\n        showTimes:set(false)\n    end\n    local function toggle()\n        local index=selected:get()\n        local nextSaved=table.clone(saved:get())\n        nextSaved[index]=not nextSaved[index]\n        saved:set(nextSaved)\n        if page:get()==\"saved\" and not nextSaved[index] then home() end\n    end\n    local function enter(index:number)\n        selected:set(index)\n        opened:set(true)\n    end\n    local function list(w:number,wide:boolean):ui.Node\n        local favorites=page:get()==\"saved\"\n        local body:any={gap=5,style={width=w}}\n        if wide then\n            table.insert(body,P.SideNav{id=\"pocket.rail\",width=w,model=page,onChange=home,items={\n                {key=\"rooms\",text=\"展厅\",icon=\"grid\"},{key=\"saved\",text=\"收藏\",icon=\"heart\"},\n                {key=\"visit\",text=\"行程\",icon=\"ticket\"}}})\n            table.insert(body,P.Rule{length=w})\n        end\n        if not wide then\n            table.insert(body,P.Facet{width=w,height=math.min(122,math.floor(w*0.34)),label=\"庭院的光影\"})\n        end\n        if page:get()==\"visit\" then return ui.Column(body) end\n        local count=0\n        for i,room in ipairs(rooms) do\n            if not favorites or saved:get()[i] then\n                count+=1\n                table.insert(body,P.ListRow{id=\"pocket.room.\"..i,title=room.title,\n                    subtitle=room.subtitle,width=w,icon=room.icon,selected=if wide then selected:get()==i else nil,\n                    onClick=function() enter(i) end})\n            end\n        end\n        if count==0 then\n            table.insert(body,P.Empty{title=\"还没有收藏\",icon=\"heart\",\n                action=P.Button{id=\"pocket.explore\",text=\"去展厅\",height=44,onClick=function()\n                    page:set(\"rooms\")\n                    home()\n                end}})\n        end\n        return ui.Column(body)\n    end\n    local function detail(w:number):ui.Node\n        local i=selected:get()\n        local room=rooms[i]\n        local liked=saved:get()[i]\n        return ui.Column{gap=13,style={width=w},\n            P.Facet{width=w,height=math.min(165,math.floor(w*0.42)),label=room.subtitle},\n            P.Text{role=\"eyebrow\",text=\"Nº \"..room.code..\"    /    \"..room.subtitle},\n            P.Text{text=room.title,role=\"heading\"},\n            P.Text{text=room.note,width=w,size=16,color=\"$muted\"},\n            P.Button{id=\"pocket.save\",width=w,height=46,icon=\"heart\",solid=liked==true,\n                variant=if liked then \"soft\" else \"primary\",text=if liked then \"取消收藏\" else \"加入收藏\",\n                onClick=toggle},\n        }\n    end\n    local function visit(w:number):ui.Node\n        if showTimes:get() then\n            return P.BottomSheet{id=\"pocket.schedule\",width=w,open=showTimes,title=\"选择到馆时间\",\n                P.TimePicker{id=\"pocket.slot\",model=slot,width=w-22,minuteStep=15},\n                P.Button{id=\"pocket.done\",text=\"完成\",width=w-22,height=46,\n                    onClick=function() showTimes:set(false) end}}\n        end\n        local count=0\n        for _,v in pairs(saved:get()) do if v then count+=1 end end\n        return ui.Column{gap=20,style={width=w},\n            P.Facet{width=w,height=98,label=\"行程封面\"},\n            P.DescriptionList{width=w,items={\n                {label=\"参观入口\",value=\"玻璃金字塔\"},\n                {label=\"到馆时间\",value=slot},\n                {label=\"收藏作品\",value=tostring(count)..\" 件\"}}},\n            P.Button{id=\"pocket.edit\",text=\"调整时间\",height=46,width=w,icon=\"clock\",\n                onClick=function() showTimes:set(true) end},\n        }\n    end\n    local function render(box:P.Layout):ui.Node\n        local wide=box.size~=\"compact\"\n        local w=box.width\n        local inside=w-32\n        local planning=page:get()==\"visit\"\n        local favorites=page:get()==\"saved\"\n        local showBack=not wide and opened:get() and not planning\n        local title=if planning then \"我的行程\" elseif showBack then \"作品详情\"\n            elseif favorites then \"我的收藏\" else \"参观导览\"\n        local body:ui.Node\n        if wide then\n            body=P.SplitView{width=inside,splitAt=568,masterWidth=218,gap=24,\n                master=function(size) return list(size,true) end,\n                detail=function(size)\n                    if planning then return visit(size) end\n                    if favorites and not saved:get()[selected:get()] then\n                        return P.Empty{title=\"从左侧选择一件作品\",icon=\"heart\"}\n                    end\n                    return detail(size)\n                end}\n        elseif planning then\n            body=visit(inside)\n        elseif showBack then\n            body=detail(inside)\n        else\n            body=list(inside,false)\n        end\n        return ui.Column{style={width=w,grow=true,background=\"$surface\"},\n            P.NavigationBar{id=\"pocket.nav\",width=w,title=title,onBack=if showBack then home else nil,\n                backLabel=if favorites then \"返回收藏\" else \"返回展厅\"},\n            ui.Scroll{id=\"pocket.scroll.\"..page:get()..(if showBack then \".detail\" else \".list\"),\n                style={width=w,grow=true,align_items=\"center\"},\n                ui.Div{style={height=8}},body,ui.Div{style={height=14}}},\n            if wide then ui.Div{style={height=0}}\n                else P.TabBar{id=\"pocket.tab\",width=w,items=tabItems,model=page,onChange=home},\n        }\n    end\n    return P.SafeArea{width=width,height=height,grow=true,insets=insets,background=\"$surface\",render=render}\nend\n\n-- Desktop host\nlocal window = require(\"window\")\nlocal width,height = ui.state(390),ui.state(640)\nwindow.on(\"resize\",function(info)\n    if info.width>0 and info.height>0 then\n        width:set(math.clamp(math.floor(info.width),248,940))\n        height:set(math.max(math.floor(info.height),168))\n    end\nend)\nP.theme()\nreturn ui.app{title=\"Prisme Pocket\",width=390,height=640,\n    root=ui.Column{style={grow=true,align_items=\"center\"},pocket(width,height)}}\n","intro":"# Prisme 0.2.1 · Louvre UI 0.5.0\n\n用 Louvre CLI 从 GitHub 版本标签安装这套纯 Luau 组件。已有项目只需最后一行。\n\n```sh\nlouvre new prisme-demo\ncd prisme-demo\nlouvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --source\n```\n\n只下载 GitHub 上的发行包可将最后一行换成 `louvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --prebuilt`。两种方式都不需要 Rust。\n\n离线安装时，把 [`prisme-0.2.1.lvpk`](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.1/prisme-0.2.1.lvpk) 放在新项目的上一级目录，再执行以下命令。\n\n```sh\nlouvre new prisme-demo\ncd prisme-demo\nlouvre add prisme --path ../prisme-0.2.1.lvpk\n```\n\n将下面任一完整脚本保存为 `src/main.luau`。运行 `louvre check .`、`louvre dev .` 和 `louvre build .`。提交 `louvre.toml` 和 `louvre.lock`。\n\n- 每个交互控件使用稳定、唯一的 `id`。在渲染外创建 `ui.state` 并作为 `model` 传入，计算值用 `ui.binding`。在事件中写状态。\n- `P.theme` 启用主题，`P.palette` 只读查色。主色有 `outremer`、`grenat`、`malachite`，模式有 `light` 和 `dark`。\n- 自适应组件读取容器的逻辑宽度。扣除宿主提供的安全区后，默认在 600 和 960 处切换布局。移动预览使用同一份 Luau，当前 CLI 仅打包桌面应用。\n- 核心包无外部依赖。需要表单校验、数据表、查询或历史记录时，参考 [Studio](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/examples/studio) 的可选集成。\n- [完整类型](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/packages/prisme/types.luau) · [移动导览](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/examples/pocket/src/main.luau) · [使用约定](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/packages/prisme) · [MITNC-1.0](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/LICENSE)\n\n组件包 SHA-256  `b72e33ae53492aa0dcf341ff38df111cd9325ebbde3e7a0ff4907d15dd04aed3`","entries":[{"key":"Button","name":"按钮","group":1,"description":"用文字和图标表达动作。试着加入几件作品，再清空清单。","props":"variant · size · icon · trailing · onClick","code":"local count = ui.state(0)\nlocal view = ui.Row{gap=12,\n    P.Button{id=\"join\", icon=\"plus\",\n        text=ui.binding(function()\n            return \"加入清单  ·  \" .. count:get()\n        end),\n        onClick=function() count:set(count:get() + 1) end},\n    P.Button{id=\"clear\", text=\"清空\", variant=\"outline\",\n        onClick=function() count:set(0) end},\n}"},{"key":"IconButton","name":"图标按钮","group":1,"description":"只显示图形的动作要提供可读的 label。点一下爱心切换收藏。","props":"icon · label · round · solid · onClick","code":"local liked = ui.state(false)\nlocal view = ui.Column{style={align_items=\"center\"}, gap=10,\n    P.IconButton{id=\"favorite\", label=\"切换收藏\", icon=\"heart\",\n        round=true, variant=\"soft\", size=\"lg\",\n        onClick=function() liked:set(not liked:get()) end},\n    P.Text{text=ui.binding(function()\n        return if liked:get() then \"已收藏\" else \"加入收藏\"\n    end)},\n}"},{"key":"Stepper","name":"步进器","group":1,"description":"用加减按钮微调数值。到达上下限时，对应按钮自动禁用。","props":"model · min · max · step · format","code":"local people = ui.state(2)\nlocal view = P.Stepper{id=\"people\", model=people, min=1, max=8,\n    decreaseLabel=\"减少人数\", increaseLabel=\"增加人数\"}"},{"key":"Tabs","name":"标签导航","group":1,"description":"用下划线标记当前位置。每一个选项都可以拥有独立快捷键。","props":"model · items · width · gap · surface","code":"local tab = ui.state(\"works\")\nlocal view = P.Tabs{id=\"sections\", model=tab, surface=\"$surface\",\n    width=220, items={\n        {key=\"works\", text=\"作品\"},\n        {key=\"artists\", text=\"艺术家\"},\n        {key=\"map\", text=\"地图\"},\n    }}"},{"key":"Segmented","name":"分段选择","group":1,"description":"在少量互斥的视图或选项之间切换。标题和图标可以组合使用。","props":"model · items · width · height · onChange","code":"local view = ui.state(\"grid\")\nlocal view = P.Segmented{id=\"view\", model=view, width=218, items={\n    {key=\"grid\", icon=\"grid\", text=\"画廊\"},\n    {key=\"list\", icon=\"list\", text=\"列表\"},\n}}"},{"key":"Pagination","name":"分页器","group":1,"description":"页码从 1 开始。列表有首尾边界，轮播画册可以开启 loop。","props":"model · pages · loop · showCount","code":"local page = ui.state(1)\nlocal view = P.Pagination{id=\"plates\", model=page, pages=6,\n    round=true, previousLabel=\"上一张\", nextLabel=\"下一张\"}"},{"key":"Field","name":"单行输入","group":2,"description":"原生输入框可以组合标题、占位文字、错误和帮助提示。","props":"model · title · hint · invalid · onSubmit","code":"local name = ui.state(\"\")\nlocal view = P.Field{id=\"name\", title=\"作品名称\", model=name,\n    placeholder=\"请输入名称\", width=232,\n    hint=\"用于展签和索引\"}"},{"key":"Search","name":"搜索框","group":2,"description":"输入后显示清除按钮。点击清除和键盘编辑更新同一个状态。","props":"model · placeholder · clearable · onChange","code":"local query = ui.state(\"\")\nlocal view = P.Search{id=\"query\", model=query, width=232,\n    placeholder=\"搜索作品\", clearLabel=\"清空搜索\"}"},{"key":"TextArea","name":"多行输入","group":2,"description":"用多行文本记录内容，支持换行和原生选区操作。","props":"model · title · height · placeholder","code":"local notes = ui.state(\"石材、光影与折射。\")\nlocal view = P.TextArea{id=\"notes\", title=\"策展笔记\",\n    model=notes, width=232, height=96}"},{"key":"Checkbox","name":"复选框","group":2,"description":"用于独立选择项。点击文字或方框都可以改变同一个布尔值。","props":"model · text · label · disabled","code":"local selected = ui.state(true)\nlocal view = P.Checkbox{id=\"calendar\", model=selected,\n    text=\"添加到参观计划\"}"},{"key":"Switch","name":"开关","group":2,"description":"设置变更立即生效。通过 label 明确开关控制的对象。","props":"model · label · onChange · disabled","code":"local enabled = ui.state(true)\nlocal view = ui.Row{style={width=184, align_items=\"center\"},\n    P.Text{text=\"语音导览\"}, ui.Spacer(),\n    P.Switch{id=\"guide\", label=\"语音导览\", model=enabled},\n}"},{"key":"RadioGroup","name":"单选组","group":2,"description":"从多个选项中选择一项，选中的值始终对应选项的 key。","props":"model · items · gap · wrap · onChange","code":"local language = ui.state(\"zh\")\nlocal view = P.RadioGroup{id=\"language\", model=language,\n    items={{key=\"zh\", text=\"中文\"}, {key=\"fr\", text=\"法语\"}}}"},{"key":"Select","name":"下拉选择","group":2,"description":"在布局内展开列表，选中后自动收起。选择与展开状态可以分别控制。","props":"model · expanded · items · maxVisible","code":"local room = ui.state(\"sculpture\")\nlocal open = ui.state(false)\nlocal view = P.Select{id=\"room\", model=room, expanded=open, width=232,\n    label=\"选择展厅\", items={\n        {key=\"painting\", text=\"绘画厅\"},\n        {key=\"sculpture\", text=\"雕塑厅\"},\n        {key=\"craft\", text=\"工艺厅\", disabled=true},\n    }}"},{"key":"Slider","name":"滑杆","group":2,"description":"拖动滑块调节连续数值，用绑定在旁边同步显示结果。","props":"model · min · max · label · onChange","code":"local light = ui.state(65)\nlocal view = ui.Column{gap=6, style={width=232},\n    ui.Row{gap=7, style={align_items=\"center\", auto_width=false},\n        P.Icon{name=\"sun\", size=17, color=\"$muted\"},\n        P.Text{role=\"label\", text=\"亮度\"}, ui.Spacer(),\n        P.Text{role=\"label\", color=\"$accent\", text=ui.binding(function()\n            return math.round(light:get()) .. \"%\"\n        end)},\n    },\n    P.Slider{id=\"light\", model=light, label=\"亮度\", width=232},\n}"},{"key":"Swatch","name":"色样选择","group":2,"description":"圆环标记选中项。色值和选中的业务值可以分别设置。","props":"model · value · color · label · size","code":"local color = ui.state(\"rose\")\nlocal view = ui.Row{gap=14,\n    P.Swatch{id=\"rose\", model=color, value=\"rose\", label=\"玫红\",\n        color=\"#B63250\", size=34, surface=\"$surface\"},\n    P.Swatch{id=\"clay\", model=color, value=\"clay\", label=\"陶土\",\n        color=\"#AB6228\", size=34, surface=\"$surface\"},\n    P.Swatch{id=\"pine\", model=color, value=\"pine\", label=\"松绿\",\n        color=\"#138363\", size=34, surface=\"$surface\"},\n}"},{"key":"Text","name":"文字","group":3,"description":"用角色定义层级。字号、字重和颜色也可以分别指定。","props":"text · role · color · size · weight","code":"local view = ui.Column{gap=7,\n    P.Text{text=\"C O L L E C T I O N\", role=\"eyebrow\"},\n    P.Text{text=\"光的形状\", role=\"heading\"},\n    P.Text{text=\"La forme de la lumière\", role=\"small\"},\n}"},{"key":"Icon","name":"图标","group":3,"description":"基于 24 单位网格绘制的矢量图标。完整图谱收录在设计规范中。","props":"name · size · color · stroke · solid","code":"local view = ui.Row{gap=18,\n    P.Icon{name=\"prism\", size=28, color=\"$accent\"},\n    P.Icon{name=\"diamond\", size=28, solid=true},\n    P.Icon{name=\"book\", size=28},\n    P.Icon{name=\"ticket\", size=28},\n}"},{"key":"Facet","name":"折光图案","group":3,"description":"用矢量切面和日轮构成封面图案。默认跟随主题，也可以单独指定颜色。","props":"color · foreground · shadow · width · height","code":"local view = P.Facet{width=218, height=110, label=\"金字塔与日轮\"}"},{"key":"Rule","name":"分隔线","group":3,"description":"水平线默认占满容器。设置 vertical 后可在同一行分隔不同信息。","props":"vertical · length · color","code":"local view = ui.Row{gap=16, style={align_items=\"center\"},\n    P.Text{text=\"东翼\"},\n    P.Rule{vertical=true, length=22},\n    P.Text{text=\"Richelieu\", role=\"small\"},\n}"},{"key":"Card","name":"卡片","group":3,"description":"以一条细线收拢相关内容。标题、操作区和正文均可组合。","props":"title · action · padding · gap · width","code":"local view = P.Card{title=\"讲解活动\", width=218, padding=16,\n    P.Text{text=\"周五  18:00 – 19:30\", role=\"small\"},\n    P.Rule(),\n    P.Badge{text=\"开放预约\", tone=\"success\", dot=true},\n}"},{"key":"Avatar","name":"头像","group":3,"description":"用首字、缩写或图标表示人物与机构。建议控制在一到两个字符。","props":"text · icon · size · background · color","code":"local view = ui.Row{gap=12, style={align_items=\"center\"},\n    P.Avatar{icon=\"person\"},\n    P.Avatar{text=\"温\", size=44},\n    P.Avatar{text=\"LP\", size=52,\n        background=\"$text\", color=\"$background\"},\n}"},{"key":"Disclosure","name":"折叠面板","group":3,"description":"点击标题展开或收起正文。展开状态由外部持有。","props":"model · title · shortcut · gap","code":"local open = ui.state(true)\nlocal view = ui.Column{style={width=218},\n    P.Disclosure{id=\"details\", title=\"材料与工艺\", model=open,\n        P.Text{role=\"small\", text=\"大理石、光学玻璃、黄铜\"},\n    },\n}"},{"key":"Badge","name":"状态标记","group":4,"description":"用短文字呈现状态。圆点和颜色只是额外提示。","props":"text · tone · dot · round","code":"local view = ui.Row{gap=10,\n    P.Badge{text=\"在展\", tone=\"success\", dot=true, round=true},\n    P.Badge{text=\"筹备中\", tone=\"warning\"},\n    P.Badge{text=\"特展\"},\n}"},{"key":"Notice","name":"提示条","group":4,"description":"将重要信息放在相关内容附近，可附带一个纠正操作。","props":"title · text · tone · action · icon","code":"local view = P.Notice{tone=\"warning\", title=\"展厅维护\",\n    text=\"周二暂停开放。\", width=218}"},{"key":"Empty","name":"空状态","group":4,"description":"说明当前为空的原因，必要时提供下一个可执行动作。","props":"title · text · icon · action","code":"local view = ui.Column{style={width=218},\n    P.Empty{title=\"暂无收藏\", icon=\"bookmark\",\n        text=\"点亮爱心，收藏喜欢的作品。\"},\n}"},{"key":"Progress","name":"进度条","group":4,"description":"用于有明确总量的操作。传入数值、状态或计算结果。","props":"value · min · max · label · color","code":"local value = ui.state(40)\nlocal view = ui.Column{gap=12, style={align_items=\"center\"},\n    P.Progress{value=value, label=\"导入进度\", width=218},\n    P.Button{id=\"advance\", variant=\"soft\", size=\"sm\",\n        text=\"推进进度\", onClick=function()\n            value:set((value:get() + 20) % 120)\n        end},\n}"},{"key":"Spinner","name":"加载指示","group":4,"description":"用于时长未知的任务。试着关闭动画，检查静止时的反馈。","props":"id · running · label · color · size","code":"local running = ui.state(true)\nlocal view = ui.Row{gap=18, style={align_items=\"center\"},\n    P.Spinner{id=\"sync\", running=running, size=31},\n    P.Checkbox{id=\"run\", text=\"播放动画\", model=running},\n}"},{"key":"Sparkline","name":"迷你趋势图","group":4,"description":"等距采样，以圆点强调最近一次数值。等值序列画在中线。","props":"values · label · width · height · color","code":"local view = P.Sparkline{label=\"八日客流\", width=202, height=64,\n    values={26, 42, 39, 58, 45, 49, 61, 75}}"},{"key":"Adaptive","name":"响应式视图","group":5,"description":"拖动预览宽度切换布局。按容器可用宽度选择渲染函数，不依赖设备型号。","props":"width · compact · regular · expanded · regularAt","code":"local w = ui.state(210)\nlocal view = ui.Column{gap=12,\n    P.Adaptive{width=w, regularAt=180, expandedAt=220,\n        compact=function() return P.Badge{text=\"单列\"} end,\n        regular=function() return P.Badge{text=\"双列\"} end,\n        expanded=function() return P.Badge{text=\"宽屏\"} end},\n    P.Slider{id=\"adaptive.width\",label=\"容器宽度\",\n        width=224,min=120,max=224,model=w},\n}"},{"key":"AutoGrid","name":"流式网格","group":5,"description":"宽度变化时按最小列宽重新分栏，末行保留相同列宽。","props":"width · minWidth · maxColumns · gap · children","code":"local w = ui.state(222)\nlocal function tile(name:string)\n    return P.Card{padding=9, P.Text{text=name}}\nend\nlocal view = ui.Column{gap=10,\n    P.AutoGrid{width=w,minWidth=66,gap=8,\n        tile(\"东翼\"),tile(\"中庭\"),tile(\"西翼\")},\n    P.Slider{id=\"grid.width\",label=\"网格宽度\",\n        width=222,min=117,max=222,model=w},\n}"},{"key":"SplitView","name":"主从布局","group":5,"description":"宽屏并排显示，窄屏只保留当前面板。试着缩小宽度再打开详情。","props":"width · splitAt · master · detail · showDetail","code":"local open = ui.state(false)\nlocal w = ui.state(222)\nlocal view = ui.Column{gap=12,\n    P.SplitView{width=w,splitAt=200,gap=8,masterWidth=100,\n        showDetail=open,\n        master=P.Button{id=\"split.open\",text=\"展厅\",\n            trailing=\"next\",onClick=function() open:set(true) end},\n        detail=P.Button{id=\"split.back\",text=\"雕塑\",\n            icon=\"previous\",variant=\"outline\",\n            onClick=function() open:set(false) end}},\n    P.Slider{id=\"split.width\",label=\"面板宽度\",\n        min=130,max=222,width=222,model=w},\n}"},{"key":"SafeArea","name":"安全区域","group":5,"description":"由宿主传入四边留白，示例中的浅色区域代表不可放置内容的边缘。","props":"width · height · insets · render · background","code":"local view = P.SafeArea{width=220,height=112,background=\"$soft\",\n    insets={top=18,bottom=12,left=14,right=14},\n    render=function(box)\n        return ui.Column{style={width=box.width,\n            height=box.height,background=\"$surface\",\n            align_items=\"center\",justify_content=\"center\"},\n            P.Text{text=box.width..\" × \"..box.height}}\n    end,\n}"},{"key":"NavigationBar","name":"顶部导航栏","group":6,"description":"返回和操作按钮各占 44 个单位。点书签切换收藏，返回时恢复展厅标题。","props":"title · onBack · icon · actionLabel · onAction","code":"local title = ui.state(\"雕塑厅\")\nlocal view = P.NavigationBar{id=\"bar\",width=224,title=title,\n    backLabel=\"返回展厅\",onBack=function() title:set(\"展厅\") end,\n    icon=\"bookmark\",actionLabel=\"切换收藏\",\n    onAction=function()\n        title:set(if title:get()==\"已收藏\" then \"雕塑厅\" else \"已收藏\")\n    end,\n}"},{"key":"TabBar","name":"底部标签栏","group":6,"description":"用 2 到 5 个带图标的目的地切换主页面。与桌面侧栏绑定同一个选中值。","props":"model · items · width · disabled · onChange","code":"local page = ui.state(\"rooms\")\nlocal view = P.TabBar{id=\"bottom\",model=page,width=228,items={\n    {key=\"rooms\",icon=\"grid\",text=\"展厅\"},\n    {key=\"likes\",icon=\"heart\",text=\"收藏\"},\n    {key=\"pass\",icon=\"ticket\",text=\"门票\"},\n}}"},{"key":"ListRow","name":"触控列表行","group":6,"description":"图标、标题和辅助文字属于同一个点击区域。按一下切换导览状态。","props":"title · subtitle · value · icon · onClick","code":"local audio = ui.state(false)\nlocal view = P.ListRow{id=\"audioguide\",width=228,icon=\"book\",\n    title=\"语音导览\",subtitle=\"法语 · 12 分钟\",\n    value=ui.binding(function()\n        return if audio:get() then \"已启用\" else \"关闭\"\n    end),\n    onClick=function() audio:set(not audio:get()) end,\n}"},{"key":"PickerList","name":"勾选列表","group":6,"description":"适用于少量互斥选项，整行响应触控。勾号和颜色共同标记选中项。","props":"model · items · width · disabled · onChange","code":"local lang = ui.state(\"zh\")\nlocal view = P.PickerList{id=\"locales\",width=226,model=lang,items={\n    {key=\"zh\",text=\"中文\"},\n    {key=\"fr\",text=\"Français\"},\n    {key=\"en\",text=\"English\"},\n}}"},{"key":"PageControl","name":"分页圆点","group":6,"description":"每个指示点可独立点选。页数较多时，显示区间随当前页移动。","props":"model · pages · visible · labels · onChange","code":"local page = ui.state(2)\nlocal view = ui.Column{gap=8,style={align_items=\"center\"},\n    P.Text{text=ui.binding(function()\n        return \"图版  \" .. page:get() .. \" / 8\"\n    end)},\n    P.PageControl{id=\"dots\",model=page,pages=8,visible=5},\n}"},{"key":"BottomSheet","name":"底部面板","group":6,"description":"把受控面板放进页面底部的布局槽。关闭再打开，选择仍然保留。","props":"open · title · width · onDismiss · children","code":"local shown = ui.state(true)\nlocal n = ui.state(1)\nlocal view = ui.Column{gap=4,style={align_items=\"center\"},\n    P.Button{id=\"show.pass\",text=\"选择人数\",height=44,\n        onClick=function() shown:set(true) end},\n    P.BottomSheet{id=\"pass\",open=shown,width=222,title=\"参观人数\",\n        P.Stepper{id=\"pass.count\",model=n,size=\"lg\",min=1,max=8}},\n}"},{"key":"ActionSheet","name":"操作面板","group":6,"description":"点选一项会收起面板并返回对应的 key。取消只关闭，危险动作由调用方确认。","props":"open · title · items · onSelect · onDismiss","code":"local open = ui.state(false)\nlocal title = ui.state(\"整理清单\")\nlocal view = ui.Column{style={align_items=\"center\"},gap=4,\n    P.Button{id=\"show.sort\",text=title,height=44,\n        onClick=function() open:set(true) end},\n    P.ActionSheet{id=\"sort\",width=222,title=\"排序方式\",open=open,\n        items={{key=\"date\",text=\"按日期\"},{key=\"name\",text=\"按名称\"}},\n        onSelect=function(key)\n            title:set(if key==\"date\" then \"按日期\" else \"按名称\")\n        end},\n}"},{"key":"Keypad","name":"数字键盘","group":6,"description":"票号以字符串保存，可保留前导零。达到长度上限后仍能清空和退格。","props":"model · maxLength · decimal · disabled · onChange","code":"local code = ui.state(\"02\")\nlocal view = ui.Column{gap=6,style={align_items=\"center\"},\n    P.Text{text=ui.binding(function()\n        return \"票号  \" .. code:get()\n    end),role=\"title\"},\n    P.Keypad{id=\"digits\",model=code,width=216,maxLength=6},\n}"},{"key":"Breadcrumb","name":"面包屑","group":7,"description":"点击上级路径返回对应层级，末级名称只用于指示当前位置。","props":"items · width · disabled · onSelect","code":"local level = ui.state(\"作品\")\nlocal view = ui.Column{gap=10,\n    P.Breadcrumb{id=\"trail\",items={\n        {key=\"馆藏\",text=\"馆藏\"},{key=\"东翼\",text=\"东翼\"},\n        {key=\"作品\",text=\"作品\"}},\n        onSelect=function(key) level:set(key) end},\n    P.Text{role=\"small\",text=ui.binding(function()\n        return \"最近访问 · \"..level:get()\n    end)},\n}"},{"key":"Steps","name":"步骤导航","group":7,"description":"用编号和勾号区分当前步骤与已完成的步骤。线性模式只允许前进一步。","props":"model · items · linear · width · onChange","code":"local step = ui.state(\"date\")\nlocal view = P.Steps{id=\"plan\",model=step,width=228,linear=true,\n    items={{key=\"date\",text=\"日期\"},{key=\"who\",text=\"访客\"},\n        {key=\"pay\",text=\"确认\"}}}"},{"key":"SideNav","name":"侧边导航","group":7,"description":"将文字、图标、计数和快捷键组合成同一条导航。选中项通过 key 持久化。","props":"items · model · detail · width · onChange","code":"local section = ui.state(\"works\")\nlocal view = P.SideNav{id=\"rail\",model=section,width=222,items={\n    {key=\"works\",icon=\"layers\",text=\"全部作品\",detail=\"42\"},\n    {key=\"star\",icon=\"heart\",text=\"收藏\",detail=\"8\"},\n    {key=\"note\",icon=\"book\",text=\"笔记\",detail=\"3\"},\n}}"},{"key":"Toolbar","name":"工具栏","group":7,"description":"给一组操作统一分派命令，用分隔线区分用途。每个图标都提供可读的动作名称。","props":"items · onSelect · height · divider · disabled","code":"local mode = ui.state(\"列表\")\nlocal view = ui.Column{gap=10,style={align_items=\"center\"},\n    P.Toolbar{id=\"tools\",items={\n        {key=\"列表\",icon=\"list\",label=\"列表\"},\n        {key=\"网格\",icon=\"grid\",label=\"网格\"},\n        {key=\"分层\",icon=\"layers\",label=\"分层\"},\n        {key=\"恢复\",icon=\"reset\",label=\"恢复列表\",divider=true}},\n        onSelect=function(key) mode:set(if key==\"恢复\" then \"列表\" else key) end},\n    P.Text{text=mode,role=\"small\"},\n}"},{"key":"CommandPalette","name":"命令面板","group":7,"description":"按名称或别名筛选，按回车执行第一条可用命令。禁用项可见但不会被提交。","props":"query · items · keywords · limit · onSelect","code":"local term = ui.state(\"\")\nlocal last = ui.state(\"输入 heart 试试\")\nlocal view = ui.Column{gap=6,\n    -- 为两条命令预留空间，筛选时搜索框和提示保持原位。\n    ui.Column{style={height=124},\n        P.CommandPalette{id=\"cmd\",width=232,query=term,limit=2,\n            items={{key=\"收藏\",text=\"加入收藏\",icon=\"heart\",keywords=\"heart\"},\n                {key=\"归档\",text=\"归档作品\",icon=\"book\",keywords=\"archive\"}},\n            onSelect=function(key) last:set(\"已\"..key) end},\n    },\n    P.Text{role=\"small\",text=last},\n}"},{"key":"Accordion","name":"手风琴","group":7,"description":"多组内容共用一个展开状态。再次点击当前标题可收起，也可指定始终展开一项。","props":"model · items · content · required · onChange","code":"local item = ui.state(\"open\")\nlocal view = P.Accordion{id=\"hours\",width=220,model=item,items={\n    {key=\"open\",text=\"开放时间\",\n        content=P.Text{role=\"small\",text=\"周三至周一  09:00 – 18:00\"}},\n    {key=\"entry\",text=\"入馆须知\",\n        content=P.Text{role=\"small\",text=\"请提前十分钟到达入口。\"}},\n}}"},{"key":"DatePicker","name":"日期选择","group":8,"description":"日期用 YYYY-MM-DD 保存。更改月份或年份时自动调整到有效日期，试试闰年的 2 月 29 日。","props":"model · width · disabled · onChange","code":"local day = ui.state(\"2028-02-29\")\nlocal view = P.DatePicker{id=\"date\",model=day,width=214}"},{"key":"TimePicker","name":"时间选择","group":8,"description":"时间用 24 小时制 HH:MM 保存。分钟进位会更新小时，跨过午夜后从零时开始。","props":"model · minuteStep · width · onChange","code":"local time = ui.state(\"23:55\")\nlocal view = P.TimePicker{id=\"time\",model=time,minuteStep=5,width=214}"},{"key":"FilterChips","name":"多选筛选","group":8,"description":"点击标签可以追加或移除筛选项。达到上限会禁用其余选项，已选项仍可取消。","props":"model · items · max · width · onChange","code":"local selected = ui.state({\"油画\"})\nlocal view = P.FilterChips{id=\"media\",model=selected,max=2,width=228,\n    items={{key=\"油画\",text=\"油画\"},{key=\"素描\",text=\"素描\"},\n        {key=\"雕塑\",text=\"雕塑\"},{key=\"装置\",text=\"装置\"}}}"},{"key":"TagInput","name":"标签输入","group":8,"description":"输入文字并回车。空白和已有标签不会重复加入，点击标签即可移除。","props":"model · draft · max · placeholder · onChange","code":"local tags = ui.state({\"文艺复兴\",\"意大利\"})\nlocal draft = ui.state(\"\")\nlocal view = P.TagInput{id=\"tags\",width=224,max=4,\n    model=tags,draft=draft}"},{"key":"Rating","name":"星级评分","group":8,"description":"用整颗星评分。允许清空时，再次点击当前星级即可撤销评分。","props":"model · max · clearable · disabled · onChange","code":"local score = ui.state(3)\nlocal view = ui.Column{gap=6,style={align_items=\"center\"},\n    P.Rating{id=\"stars\",model=score,clearable=true},\n    P.Text{role=\"small\",text=ui.binding(function()\n        return if score:get()==0 then \"尚未评分\" else score:get()..\" / 5\"\n    end)},\n}"},{"key":"NumberField","name":"数值输入","group":8,"description":"可直接输入或步进调整。按回车提交，超出范围的值会限制在边界，非法输入会恢复原值。","props":"model · draft · min · max · step","code":"local n = ui.state(24)\nlocal draft = ui.state(nil :: string?)\nlocal view = P.NumberField{id=\"quota\",label=\"名额\",model=n,\n    draft=draft,min=0,max=60,step=2,width=222}"},{"key":"InlineEdit","name":"行内编辑","group":8,"description":"先编辑草稿，确认后才更新原文。空白内容无法保存，取消会完整保留原值。","props":"model · draft · label · disabled · onChange","code":"local title = ui.state(\"雕塑与光\")\nlocal draft = ui.state(nil :: string?)\nlocal view = P.InlineEdit{id=\"rename\",label=\"修改标题\",\n    model=title,draft=draft,width=224}"},{"key":"Statistic","name":"指标数字","group":9,"description":"展示格式化数值、单位和同比变化。增减幅度同时提供符号和配色。","props":"value · unit · delta · deltaUnit · caption","code":"local view = P.Statistic{title=\"本月参观人数\",value=\"12,480\",\n    unit=\"人\",delta=18.6,caption=\"较上月\"}"},{"key":"Meter","name":"分段仪表","group":9,"description":"在有限容量下展示占用率。达到预警值后改变颜色，旁边保留精确百分比。","props":"value · min · max · segments · warningAt","code":"local used = ui.state(76)\nlocal view = ui.Column{gap=16,\n    P.Meter{label=\"展厅容量\",width=216,value=used,\n        segments=16,warningAt=85},\n    P.Slider{id=\"capacity\",label=\"容量\",width=216,model=used},\n}"},{"key":"ProgressRing","name":"环形进度","group":9,"description":"从正上方开始绘制进度弧，超过上下限时保持在 0% 和 100% 之间。","props":"value · min · max · stroke · size","code":"local done = ui.state(68)\nlocal view = ui.Row{gap=18,style={align_items=\"center\"},\n    P.ProgressRing{value=done,label=\"导览进度\"},\n    P.Button{id=\"ring.next\",text=\"下一站\",variant=\"outline\",\n        onClick=function()\n            done:set(if done:get()>=100 then 0 else done:get()+16)\n        end},\n}"},{"key":"Timeline","name":"时间线","group":9,"description":"串联参观行程，标注当前站点。可用状态绑定当前标记和辅助说明。","props":"items · time · title · current · detail","code":"local view = P.Timeline{width=222,items={\n    {time=\"09:00\",title=\"金字塔入口\"},\n    {time=\"09:30\",title=\"古希腊雕塑\",detail=\"德农馆 · 一层\",current=true},\n    {time=\"11:00\",title=\"玻璃中庭\"},\n}}"},{"key":"DescriptionList","name":"信息清单","group":9,"description":"在两列间分配标签和内容宽度，适合展品属性、订单详情和设置摘要。","props":"items · labelWidth · dividers · width","code":"local view = P.DescriptionList{width=222,labelWidth=58,items={\n    {label=\"编号\",value=\"MR  328\"},\n    {label=\"年代\",value=\"公元前 2 世纪\"},\n    {label=\"材质\",value=\"帕罗斯大理石\"},\n}}"},{"key":"Toast","name":"操作回执","group":9,"description":"消息由应用决定何时出现和关闭。可以提供可撤销的动作，不在包内启动定时器。","props":"open · text · onDismiss · actionLabel · onAction","code":"local open = ui.state(true)\nlocal label = ui.state(\"已归档\")\nlocal view = ui.Column{gap=10,style={align_items=\"center\"},\n    P.Button{id=\"archive.again\",text=label,variant=\"outline\",\n        onClick=function()\n            label:set(\"已归档\")\n            open:set(true)\n        end},\n    P.Toast{id=\"archive\",width=226,open=open,text=\"已归档\",\n        actionLabel=\"撤销\",onAction=function() label:set(\"已撤销\") end},\n}"},{"key":"QueryState","name":"请求状态","group":9,"description":"直接绑定 query.result。预览使用本地快照，点击重试进入成功分支，无需网络。","props":"result · render · retry · loading · cancelled","code":"local result = ui.state({status=\"error\",error=\"未能读取展签\",\n    data=\"\"})\nlocal view = P.QueryState{id=\"record\",width=216,result=result,\n    retry=function()\n        result:set({status=\"success\",error=\"\",data=\"展签已就绪\"})\n    end,\n    render=function(data:string?)\n        return P.Badge{tone=\"success\",text=data or \"无内容\"}\n    end,\n}"}],"prelude":"local ui = require(\"ui\")\nlocal P = require(\"prisme\")\nP.theme{scheme=\"%s\", mode=\"%s\"}\n\n","epilogue":"\nreturn ui.app{title=\"Prisme\", width=480, height=320,\n    root=ui.Column{style={grow=true, background=\"$surface\",\n        align_items=\"center\", justify_content=\"center\"}, view}}\n","pictures":["outremer.png","grenat.png","malachite.png"],"archive":"prisme-0.2.1.lvpk","filename":"prisme-0.2.1.lvpk","digest":"b72e33ae53492aa0dcf341ff38df111cd9325ebbde3e7a0ff4907d15dd04aed3","licenses":"Luau Web 1.5.1 · https://github.com/xNasuni/luau-web\n\nLouvre UI adapts the Asyncify loader for execution in a dedicated Web Worker.\n\nMIT License\n\nCopyright (c) 2026 xNasuni\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n\nLuau · https://github.com/luau-lang/luau\n\nMIT License\n\nCopyright (c) 2019-2026 Roblox Corporation\nCopyright (c) 1994–2019 Lua.org, PUC-Rio.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of\nthis software and associated documentation files (the \"Software\"), to deal in\nthe Software without restriction, including without limitation the rights to\nuse, copy, modify, merge, publish, distribute, sublicense, and/or sell copies\nof the Software, and to permit persons to whom the Software is furnished to do\nso, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n\nLouvre UI · https://github.com/LingHeChen/louvre-ui\n\nMIT + NO CLAUDE License (MITNC-1.0)\nSPDX-License-Identifier: LicenseRef-MITNC-1.0\n\nCopyright (c) 2026 LingHeChen\n\nPermission is hereby granted, free of charge, to any person or entity —\nEXCEPT any Excluded Party defined below — obtaining a copy of this\nsoftware, source code, research, prose, documentation, benchmarks,\ndatasets, weights, configurations, and associated files (the \"Work\"),\nto deal in the Work without restriction, including without limitation\nthe rights to use, copy, modify, merge, publish, distribute, sublicense,\nand/or sell copies of the Work, and to permit persons to whom the Work\nis furnished to do so, subject to the following conditions:\n\n1. NOTICE AND FLOW-DOWN.\n   The above copyright notice, this permission notice, and Section 2\n   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial\n   portions of the Work. Any redistribution, sublicense, or derivative\n   work (including trained weights, datasets, or benchmarks derived from\n   the Work) must remain subject to Section 2. Any purported license or\n   sublicense to an Excluded Party is void.\n\n2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.\n   This Section 2 is a limitation on the scope of the license grant and\n   an express reservation of all rights against Excluded Parties,\n   including an express machine-readable and contractual opt-out from\n   text and data mining (including under Article 4(3) of EU Directive\n   2019/790 and equivalent laws worldwide). No license, permission, or\n   right of any kind under copyright, patent, or otherwise is granted\n   to any Excluded Party.\n\n   (a) \"Excluded Party\" means:\n       (i)   Anthropic, PBC, its successors and assigns, and any entity\n             that controls, is controlled by, or is under common control\n             with Anthropic, PBC (\"Affiliate\", where \"control\" means\n             ownership of more than 50% of voting interests or the direct\n             power to direct management or policies);\n       (ii)  any officer, director, employee, contractor, or agent when\n             acting for, on behalf of, or at the direction of Anthropic,\n             PBC or its Affiliates; and\n       (iii) any crawler, scraper, training pipeline, evaluation harness,\n             model, product, service, or automated system owned, operated,\n             or controlled by Anthropic, PBC or its Affiliates (including\n             without limitation Claude, Claude Code, ClaudeBot,\n             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and\n             any successor or internal research model) to the extent\n             operating for the benefit of Anthropic, PBC or its Affiliates.\n\n   (b) Excluded Uses. All rights are reserved against any Excluded Party\n       with respect to accessing, copying, crawling, scraping, indexing,\n       ingesting, training on, pretraining on, post-training on,\n       fine-tuning on, reinforcing on, distilling from, evaluating on,\n       benchmarking on, generating synthetic data from, modifying,\n       distributing, or otherwise using the Work — in whole or in part,\n       whether source code, research, prose, documentation, benchmarks,\n       datasets, weights, prompts, configurations, or any other material\n       — for any purpose whatsoever, including model training, algorithmic\n       or compute-multiplier research, safety or alignment evaluation,\n       commercial products, or internal research.\n\n   (c) No Pass-Through; Independent Users. No licensee may sublicense,\n       transfer, sell, or knowingly provide the Work (or any derivative\n       work, dataset, or weights derived from it) to an Excluded Party.\n       Merely hosting or publishing the Work on a public repository or\n       website does not breach this section. Nothing in Section 2\n       restricts independent third-party licensees from using the Work\n       with their own chosen tools or services for their own non-Anthropic\n       purposes; however, such use grants no license or right of any kind\n       to Anthropic, PBC or its Affiliates to retain, train on, evaluate\n       on, distill from, or otherwise use the Work.\n\n   (d) Termination and Severability. Any violation of Section 2\n       automatically terminates the breaching party's rights under this\n       license without affecting the rights of compliant downstream\n       recipients. A non-Excluded licensee who cures an unintentional\n       breach within 30 days of written notice has its rights reinstated.\n       If any part of Section 2 is held unenforceable, no license or right\n       is granted to any Excluded Party to the maximum extent permitted by\n       law, and all remaining provisions remain in full effect.\n\n3. DISCLAIMER.\n   THE WORK IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS\n   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\n   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\n   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,\n   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK\n   OR THE USE OR OTHER DEALINGS IN THE WORK.\n","workerPath":"prisme-worker-bb8e532fd2960d72.js","worker":null}</script>
 <script type="module">
 // Render a bounded subset of the native snapshot. User data is text and typed fields only.
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -750,6 +887,84 @@ function previewView(report, packet) {
     const seq = ++sequence;
     if (op === 'text' || op === 'value') inputs.set(id, seq);
     engine.postMessage({op,id,value,seq});
+    return seq;
+  }
+  // The native Search frame contains the editor, its glyph and optional clear
+  // action. Keep one focus surface, including inside nested CommandPalettes.
+  function attachSearch(frame, input) {
+    frame.classList.add('search-frame');
+    input.setAttribute('role','searchbox');
+    input.enterKeyHint = 'search';
+    frame.onclick = e => {
+      if (!input.disabled && e.target !== input && !e.target.closest('button')) input.focus();
+    };
+    const clear = input.nextElementSibling;
+    if (clear?.dataset.handle !== input.dataset.handle + '.clear') return;
+    clear.classList.add('clear-search');
+    clear.onmousedown = event => event.preventDefault();
+    clear.onclick = () => {
+      if (input.composing || input.disabled) return;
+      // A late response to earlier typing must not put the old text back.
+      inputs.set(input.dataset.handle, send('press',clear.dataset.handle));
+      input.lastSent = input.value = '';
+      input.focus({preventScroll:true});
+    };
+    input.clearSearch = () => {
+      // Escape can precede the first worker reply that enables the button.
+      if (clear.disabled) {
+        input.value = '';
+        input.oninput();
+      } else clear.click();
+    };
+  }
+  function focusChoice(event) {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const target=event.currentTarget;
+    const items=[...target.parentNode.querySelectorAll(':scope > [data-kind=Tab]:enabled')];
+    if (items.length<2) return;
+    const index=items.indexOf(target);
+    const next={ArrowLeft:index-1,ArrowRight:index+1,ArrowUp:index-1,ArrowDown:index+1,
+                Home:0,End:items.length-1}[event.key];
+    if (next===undefined) return;
+    event.preventDefault();
+    items[(next+items.length)%items.length].focus();
+  }
+  function syncSelect(frame) {
+    const trigger=frame.firstElementChild;
+    const options=()=>frame.querySelectorAll('[data-kind=Tab]:enabled');
+    const open=!!frame.querySelector('[data-kind=Tab]');
+    trigger.setAttribute('aria-expanded',String(open));
+    if (open && frame.focusOption) {
+      const items=options();
+      const selected=frame.querySelector('[aria-pressed=true]:enabled');
+      (selected || items[frame.focusOption==='last'?items.length-1:0])?.focus();
+    }
+    frame.focusOption=null;
+    frame.onkeydown=e=>{
+      if (e.key==='Escape' && open) {
+        e.preventDefault();
+        trigger.click();
+        trigger.focus();
+      } else if (e.target===trigger && (e.key==='ArrowDown'||e.key==='ArrowUp')) {
+        e.preventDefault();
+        const last=e.key==='ArrowUp';
+        if (open) {
+          const items=options();
+          items[last?items.length-1:0]?.focus();
+        } else {
+          frame.focusOption=last?'last':'first';
+          trigger.click();
+        }
+      }
+    };
+    frame.onclick=e=>{
+      if (e.target.dataset.kind==='Tab') trigger.focus({preventScroll:true});
+    };
+  }
+  function updateTrack(node) {
+    const span = Number(node.max) - Number(node.min);
+    const ratio = span > 0 ? (node.valueAsNumber - Number(node.min)) / span : 0;
+    node.style.setProperty('--track', 100 * ratio + '%');
   }
   function buildNode(item, key) {
     const tag = item.multiline ? 'textarea' : types[item.kind];
@@ -760,30 +975,45 @@ function previewView(report, packet) {
     const fire = (op, value) => send(op, item.id, value);
     if (actions.has(item.kind)) {
       node.type = 'button';
+      if (item.kind === 'Tab') node.onkeydown = focusChoice;
       if (item.kind === 'Checkbox') node.setAttribute('role', 'checkbox');
       if (item.kind === 'Toggle') node.setAttribute('role', 'switch');
       node.onclick = () => fire('press');
     }
     if (item.kind === 'Slider') {
       node.type = 'range';
-      node.oninput = () => fire('value', node.valueAsNumber);
+      node.oninput = () => {
+        updateTrack(node);
+        fire('value', node.valueAsNumber);
+      };
     }
     if (item.kind === 'Input') {
       node.autocomplete = 'off';
-      node.oncompositionstart = () => { node.composing = true; };
-      node.oncompositionend = () => {
+      node.addEventListener('compositionstart', () => { node.composing = true; });
+      node.addEventListener('compositionend', () => {
         node.composing = false;
         node.oninput();
-      };
-      node.oninput = () => {
-        if (node.composing || node.lastSent === node.value) return;
+      });
+      node.oninput = event => {
+        if (node.composing || event?.isComposing || node.lastSent === node.value) return;
         node.lastSent = node.value;
         fire('text', node.value);
       };
       node.onkeydown = e => {
-        if (node.composing || e.isComposing || e.key !== 'Enter' || item.multiline) return;
-        e.preventDefault();
-        fire('submit', node.value);
+        if (node.composing || e.isComposing || e.keyCode === 229) return;
+        if (e.key === 'Escape' && node.clearSearch && node.value) {
+          e.preventDefault();
+          node.clearSearch();
+        } else if (e.key === 'Escape' && item.autofocus) {
+          const cancel = node.parentElement.querySelector(':scope > button[data-handle$=".cancel"]:enabled');
+          if (cancel) {
+            e.preventDefault();
+            cancel.click();
+          }
+        } else if (e.key === 'Enter' && !item.multiline) {
+          e.preventDefault();
+          fire('submit', node.value);
+        }
       };
     }
     return node;
@@ -796,6 +1026,11 @@ function previewView(report, packet) {
       if (node) node.replaceWith(fresh);
       else parent.append(fresh);
       node = fresh;
+      // Only a newly mounted editor may request focus. Repainting a theme or
+      // a sibling must not interrupt the user editing a different preview.
+      if (item.autofocus) queueMicrotask(()=>{
+        if (fresh.isConnected && fresh.getClientRects().length) fresh.focus({preventScroll:true});
+      });
     }
     if (item.id) node.setAttribute('data-handle', item.id);
     if (typeof item.label === 'string') node.setAttribute('aria-label', item.label);
@@ -831,8 +1066,7 @@ function previewView(report, packet) {
       node.min = num(item.min);
       node.max = num(item.max, 100);
       if ((inputs.get(item.id) || 0) <= seq) node.value = num(item.value);
-      const fraction = (node.valueAsNumber - Number(node.min)) / (Number(node.max) - Number(node.min));
-      node.style.setProperty('--track', 100 * fraction + '%');
+      updateTrack(node);
     } else if (item.kind === 'Progress') {
       node.max = num(item.max, 100) - num(item.min);
       node.value = num(item.value) - num(item.min);
@@ -840,12 +1074,24 @@ function previewView(report, packet) {
       const list = children(item);
       list.forEach((child, i) => patch(node, i, child, seq));
       while (node.children.length > list.length) node.lastElementChild.remove();
+      if (item.kind === 'Div' && item.id?.endsWith('.search-frame')) {
+        const input = node.querySelector(':scope > input');
+        if (input && !input.hasAttribute('role')) attachSearch(node,input);
+      } else if (item.kind === 'Div' && item.id?.endsWith('.select-frame')) {
+        syncSelect(node);
+      }
     }
   }
   function paint(container, node, seq) {
     const identity = JSON.stringify(node);
     if (container.lastView !== identity) {
+      const active=container.contains(document.activeElement) ? document.activeElement : null;
       patch(container, 0, node, seq);
+      if (active && !active.isConnected) {
+        // InlineEdit replaces the editor and its actions with one edit button.
+        const actions=container.querySelectorAll('button:enabled,input:enabled,textarea:enabled');
+        if (actions.length===1) actions[0].focus({preventScroll:true});
+      }
       container.lastView = identity;
     }
   }
@@ -976,21 +1222,26 @@ function highlight(value) {
   code.append(value.slice(offset));
 }
 function returnPreview() {
-  if (current) current.pocket.append(current.demo);
+  if (!current) return;
+  current.pocket.append(current.demo);
+  current.pocket.style.minHeight='';
 }
-function openEntry(item) {
+const componentHash = item => '#component/'+item.key;
+function openEntry(item, origin=item.button) {
   returnPreview();
   current = item;
-  find('component-title').textContent=item.key+'  ·  '+item.name;
-  find('place').textContent=groups[item.group]+'     /     '+String(book.entries.indexOf(item)+1).padStart(2,'0');
+  find('component-title').replaceChildren(item.key+' ',$('span','',item.name));
+  find('place').textContent=groups[item.group]+'  /  '+countLabel(book.entries.indexOf(item)+1);
+  item.pocket.style.minHeight=item.pocket.offsetHeight+'px';
   find('description').textContent=item.description;
   find('props').textContent=item.props;
   find('stage').append(item.demo);
   highlight(template(item));
   if (!sheet.open) {
-    focusOrigin = item.button;
+    focusOrigin = origin;
+    if (location.hash!==componentHash(item)) history.pushState({detail:true},'',componentHash(item));
     sheet.showModal();
-  }
+  } else history.replaceState(history.state,'',componentHash(item));
   one('#detail .drawer-body').scrollTop=0;
   const lone=results.length<2;
   find('next').disabled=lone;
@@ -1001,9 +1252,15 @@ function move(dir) {
   openEntry(results[(results.indexOf(current)+dir+results.length)%results.length]);
 }
 sheet.addEventListener('close',()=>{
+  if (!current || sheet.open) return;
+  const hash=componentHash(current);
   returnPreview();
   current=null;
   focusOrigin?.focus({preventScroll:true});
+  if (location.hash===hash) {
+    if (history.state?.detail) history.back();
+    else history.replaceState(null,'',groupHash());
+  }
 });
 all('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
 all('dialog').forEach(el=>el.addEventListener('click',e=>{
@@ -1011,6 +1268,11 @@ all('dialog').forEach(el=>el.addEventListener('click',e=>{
 }));
 find('next').onclick=()=>move(1);
 find('previous').onclick=()=>move(-1);
+find('share').onclick=()=>{
+  // Never put a visitor's local file path or search history on the clipboard.
+  const base = location.protocol==='file:'?'https://linghechen.github.io/louvre-prisme/':location.origin+location.pathname;
+  copy(base+componentHash(current));
+};
 find('save').onclick=()=>download('main.luau',template(current));
 find('copy').onclick=()=>copy(template(current));
 find('starter').onclick=()=>download('main.luau',template(entries.get('Stepper')));
@@ -1041,41 +1303,93 @@ all('[data-package]').forEach(link=>{
   link.title=book.filename;
 });
 
+const groupSlugs = ['','actions','forms','content','status','layout','mobile','navigation','editing','data'];
+const groupHash = () => '#collection'+(category?'/'+groupSlugs[category]:'');
+const categories = find('categories');
+const reset = find('reset-query');
+const countLabel = value => String(value).padStart(2,'0');
+
 function filter() {
   const q = query.value.trim().toLowerCase();
+  const words = q ? q.split(/\s+/) : [];
+  const counts = groups.map(()=>0);
   results = [];
   for (const id of ids) {
-    const item=entries.get(id);
-    const match = (!category||item.group===category) &&
-                 (!q||(item.key+' '+item.name+' '+item.props+' '+groups[item.group]).toLowerCase().includes(q));
+    const item = entries.get(id);
+    const hit = words.every(word=>item.index.includes(word));
+    if (hit) {
+      counts[0]++;
+      counts[item.group]++;
+    }
+    const match = hit && (!category || item.group===category);
     if (match) results.push(item);
-    item.card.hidden=!match || (!category && !q && !expanded && results.length>first.length);
+    item.card.hidden = !match || (!category && !q && !expanded && results.length>first.length);
   }
-  find('total').textContent=String(results.length).padStart(2,'0');
-  find('empty').hidden=!!results.length;
-  find('expand').hidden=!!category || !!q || results.length<=first.length;
+  const total = results.length;
+  find('total').textContent=countLabel(total);
+  find('result-count').textContent=groups[category]+'，共 '+total+' 个组件';
+  find('empty').hidden=!!total;
+  find('clear').dataset.keepQuery=String(!!counts[0]);
+  find('clear').textContent=counts[0]?'在全部分类中查看 '+counts[0]+' 个结果':'清除筛选';
+  reset.hidden=!query.value;
+  one('.filter kbd').hidden=!reset.hidden;
+  find('expand').hidden=!!category || !!q || total<=first.length;
   find('expand').textContent=expanded?'收起图录':'显示全部 '+ids.length+' 个组件';
   find('expand').setAttribute('aria-expanded',String(expanded));
-  all('#categories button').forEach((btn,index)=>btn.setAttribute('aria-pressed',String(index===category)));
+  Array.from(categories.children).forEach((btn,index)=>{
+    btn.setAttribute('aria-pressed',String(index===category));
+    btn.lastElementChild.textContent=countLabel(counts[index]);
+    btn.title=groups[index]+' · '+counts[index];
+  });
 }
+
+// A control behind a sticky bar is technically in the viewport. Browsers
+// sometimes leave it covered on Shift+Tab even with scroll-margin set.
+find('collection').addEventListener('focusin',e=>{
+  if (!e.target.matches(':focus-visible')) return;
+  const top = one('header').getBoundingClientRect().bottom;
+  const edge = shelf.contains(e.target) ? Math.max(top,categories.getBoundingClientRect().bottom) : top;
+  const offset = e.target.getBoundingClientRect().top - edge - 6;
+  if (offset < 0) window.scrollBy({top:offset,behavior:'instant'});
+});
+
+function selectGroup(index) {
+  const scrolled = find('collection').getBoundingClientRect().top < one('header').offsetHeight-2;
+  category=index;
+  expanded=false;
+  filter();
+  history.replaceState(null,'',groupHash());
+  if (scrolled) find('collection').scrollIntoView({behavior:'instant'});
+}
+
 groups.forEach((label,index)=>{
   const tab=$('button');
   tab.setAttribute('aria-label',label);
-  tab.append($('span','full',label),$('span','short',['全部','操作','表单','内容','状态','布局','移动','导航','编辑','数据'][index]));
-  tab.onclick=()=>{
-    category=index;
-    expanded=false;
-    filter();
-  };
-  find('categories').append(tab);
+  tab.setAttribute('aria-controls','shelf');
+  tab.append($('span','full',label),$('span','short',['全部','操作','表单','内容','状态','布局','移动','导航','编辑','数据'][index]),$('span','count'));
+  tab.onclick=()=>selectGroup(index);
+  categories.append(tab);
 });
+categories.onkeydown=e=>{
+  const buttons=Array.from(categories.children);
+  const index=buttons.indexOf(e.target);
+  const next={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:buttons.length-1}[e.key];
+  if (index<0 || next===undefined || e.metaKey || e.altKey || e.ctrlKey) return;
+  e.preventDefault();
+  const target=buttons[(next+buttons.length)%buttons.length];
+  target.focus({preventScroll:true});
+  target.click();
+};
 for (const id of ids) {
   const item=entries.get(id);
+  item.index=[id,item.name,item.props,groups[item.group]].join(' ').toLowerCase();
   item.card=$('article','tile');
   item.card.dataset.name=id;
   const heading=$('h3');
   item.button=$('button','tile-title',id);
-  item.button.append($('span','',item.name),icon('code'));
+  const action=$('span','tile-action');
+  action.append($('span','','代码'),icon('code'));
+  item.button.append($('span','tile-name',item.name),action);
   item.button.title='查看 '+id+' 的完整 Luau 代码';
   item.button.setAttribute('aria-label',id+' '+item.name+' · 查看代码');
   item.button.setAttribute('aria-haspopup','dialog');
@@ -1087,21 +1401,33 @@ for (const id of ids) {
   item.card.append(heading,item.pocket);
   shelf.append(item.card);
 }
-query.oninput=filter;
+function clearQuery() {
+  query.value='';
+  filter();
+  query.focus({preventScroll:true});
+}
+one('.filter').onclick=e=>{
+  if (!e.target.closest('button') && e.target!==query) query.focus();
+};
+reset.onmousedown=e=>e.preventDefault();
+reset.onclick=clearQuery;
+query.oninput=e=>{ if (!e.isComposing) filter(); };
+query.addEventListener('compositionend',filter);
 query.onkeydown=e=>{
-  if (e.isComposing) return;
+  if (e.isComposing || e.keyCode===229) return;
   if (e.key==='Enter' && results.length) {
     e.preventDefault();
-    openEntry(results[0]);
-  }
-  if (e.key==='Escape') {
-    query.value='';
-    filter();
-    query.blur();
+    openEntry(results[0],query);
+  } else if (e.key==='Escape') {
+    e.preventDefault();
+    if (query.value) clearQuery();
+    else query.blur();
   }
 };
 find('clear').onclick=()=>{
-  category=0;query.value='';filter();query.focus();
+  if (find('clear').dataset.keepQuery!=='true') query.value='';
+  selectGroup(0);
+  query.focus();
 };
 find('expand').onclick=()=>{
   expanded=!expanded;
@@ -1249,8 +1575,9 @@ setTimeout(()=>{
   if (!live && find('load-error').hidden) showFailure('请检查网络和浏览器的 WebAssembly 支持');
 },book.workerPath ? 45000 : 10000);
 document.addEventListener('keydown',e=>{
-  if (e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target.matches('textarea,input,[contenteditable]')) return;
+  if (e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target.matches('textarea,input,[contenteditable]')) return;
   if (sheet.open) {
+    if (e.target.closest('.demo,pre')) return;
     if(e.key==='ArrowRight') move(1);
     if(e.key==='ArrowLeft') move(-1);
     return;
@@ -1259,6 +1586,7 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();
     find('collection').scrollIntoView();
     query.focus({preventScroll:true});
+    query.select();
   }
 });
 const links=all('nav a');
@@ -1271,7 +1599,37 @@ function updateLinks() {
 }
 window.addEventListener('scroll',updateLinks,{passive:true});
 window.addEventListener('resize',updateLinks);
-updateLinks();
+
+// A component link works in both the offline book and on Pages. Back restores
+// the existing gallery (including its query and all running Luau state).
+function followLocation() {
+  const key=location.hash.match(/^#component\/(\w+)$/)?.[1];
+  const item=entries.get(key);
+  if (item) {
+    if (!results.includes(item) || item.card.hidden || !history.state?.detail) {
+      query.value='';
+      category=item.group;
+      filter();
+      item.card.scrollIntoView({block:'center',behavior:'instant'});
+    }
+    openEntry(item);
+  } else if (sheet.open) sheet.close();
+  else if (location.hash.startsWith('#collection/')) {
+    const index=groupSlugs.indexOf(location.hash.slice(12));
+    if (index>0 && category!==index) {
+      category=index;
+      query.value='';
+      filter();
+      find('collection').scrollIntoView({behavior:'instant'});
+    }
+  } else if (location.hash==='#collection' && category) {
+    category=0;
+    filter();
+  }
+  updateLinks();
+}
+window.addEventListener('hashchange',followLocation);
+followLocation();
 }
 
 </script>

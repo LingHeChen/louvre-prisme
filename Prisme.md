@@ -1,21 +1,21 @@
-# Prisme 0.2.0 · Louvre UI 0.5.0
+# Prisme 0.2.1 · Louvre UI 0.5.0
 
 用 Louvre CLI 从 GitHub 版本标签安装这套纯 Luau 组件。已有项目只需最后一行。
 
 ```sh
 louvre new prisme-demo
 cd prisme-demo
-louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --source
+louvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --source
 ```
 
-只下载 GitHub 上的发行包可将最后一行换成 `louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --prebuilt`。两种方式都不需要 Rust。
+只下载 GitHub 上的发行包可将最后一行换成 `louvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --prebuilt`。两种方式都不需要 Rust。
 
-离线安装时，把 [`prisme-0.2.0.lvpk`](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.0/prisme-0.2.0.lvpk) 放在新项目的上一级目录，再执行以下命令。
+离线安装时，把 [`prisme-0.2.1.lvpk`](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.1/prisme-0.2.1.lvpk) 放在新项目的上一级目录，再执行以下命令。
 
 ```sh
 louvre new prisme-demo
 cd prisme-demo
-louvre add prisme --path ../prisme-0.2.0.lvpk
+louvre add prisme --path ../prisme-0.2.1.lvpk
 ```
 
 将下面任一完整脚本保存为 `src/main.luau`。运行 `louvre check .`、`louvre dev .` 和 `louvre build .`。提交 `louvre.toml` 和 `louvre.lock`。
@@ -23,10 +23,10 @@ louvre add prisme --path ../prisme-0.2.0.lvpk
 - 每个交互控件使用稳定、唯一的 `id`。在渲染外创建 `ui.state` 并作为 `model` 传入，计算值用 `ui.binding`。在事件中写状态。
 - `P.theme` 启用主题，`P.palette` 只读查色。主色有 `outremer`、`grenat`、`malachite`，模式有 `light` 和 `dark`。
 - 自适应组件读取容器的逻辑宽度。扣除宿主提供的安全区后，默认在 600 和 960 处切换布局。移动预览使用同一份 Luau，当前 CLI 仅打包桌面应用。
-- 核心包无外部依赖。需要表单校验、数据表、查询或历史记录时，参考 [Studio](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.0/examples/studio) 的可选集成。
-- [完整类型](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.0/packages/prisme/types.luau) · [移动导览](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.0/examples/pocket/src/main.luau) · [使用约定](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.0/packages/prisme) · [MITNC-1.0](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.0/LICENSE)
+- 核心包无外部依赖。需要表单校验、数据表、查询或历史记录时，参考 [Studio](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/examples/studio) 的可选集成。
+- [完整类型](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/packages/prisme/types.luau) · [移动导览](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/examples/pocket/src/main.luau) · [使用约定](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/packages/prisme) · [MITNC-1.0](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/LICENSE)
 
-组件包 SHA-256  `1cc2d0551ce740d8dee3e8ca34d763b7fdcc36fcb57e1d0b61a7a6dae229fc8f`
+组件包 SHA-256  `b72e33ae53492aa0dcf341ff38df111cd9325ebbde3e7a0ff4907d15dd04aed3`
 
 ## Button · 按钮
 
@@ -174,7 +174,7 @@ P.theme{scheme="outremer", mode="light"}
 
 local name = ui.state("")
 local view = P.Field{id="name", title="作品名称", model=name,
-    placeholder="请输入名称", width=218,
+    placeholder="请输入名称", width=232,
     hint="用于展签和索引"}
 return ui.app{title="Prisme", width=480, height=320,
     root=ui.Column{style={grow=true, background="$surface",
@@ -193,7 +193,7 @@ local P = require("prisme")
 P.theme{scheme="outremer", mode="light"}
 
 local query = ui.state("")
-local view = P.Search{id="query", model=query, width=218,
+local view = P.Search{id="query", model=query, width=232,
     placeholder="搜索作品", clearLabel="清空搜索"}
 return ui.app{title="Prisme", width=480, height=320,
     root=ui.Column{style={grow=true, background="$surface",
@@ -213,7 +213,7 @@ P.theme{scheme="outremer", mode="light"}
 
 local notes = ui.state("石材、光影与折射。")
 local view = P.TextArea{id="notes", title="策展笔记",
-    model=notes, width=218, height=96}
+    model=notes, width=232, height=96}
 return ui.app{title="Prisme", width=480, height=320,
     root=ui.Column{style={grow=true, background="$surface",
         align_items="center", justify_content="center"}, view}}
@@ -250,8 +250,8 @@ local P = require("prisme")
 P.theme{scheme="outremer", mode="light"}
 
 local enabled = ui.state(true)
-local view = ui.Row{gap=18, style={align_items="center"},
-    P.Text{text="语音导览"},
+local view = ui.Row{style={width=184, align_items="center"},
+    P.Text{text="语音导览"}, ui.Spacer(),
     P.Switch{id="guide", label="语音导览", model=enabled},
 }
 return ui.app{title="Prisme", width=480, height=320,
@@ -291,7 +291,7 @@ P.theme{scheme="outremer", mode="light"}
 
 local room = ui.state("sculpture")
 local open = ui.state(false)
-local view = P.Select{id="room", model=room, expanded=open,
+local view = P.Select{id="room", model=room, expanded=open, width=232,
     label="选择展厅", items={
         {key="painting", text="绘画厅"},
         {key="sculpture", text="雕塑厅"},
@@ -314,11 +314,15 @@ local P = require("prisme")
 P.theme{scheme="outremer", mode="light"}
 
 local light = ui.state(65)
-local view = ui.Column{gap=12, style={align_items="center"},
-    P.Text{role="label", text=ui.binding(function()
-        return "亮度  " .. math.round(light:get()) .. "%"
-    end)},
-    P.Slider{id="light", model=light, label="亮度", width=218},
+local view = ui.Column{gap=6, style={width=232},
+    ui.Row{gap=7, style={align_items="center", auto_width=false},
+        P.Icon{name="sun", size=17, color="$muted"},
+        P.Text{role="label", text="亮度"}, ui.Spacer(),
+        P.Text{role="label", color="$accent", text=ui.binding(function()
+            return math.round(light:get()) .. "%"
+        end)},
+    },
+    P.Slider{id="light", model=light, label="亮度", width=232},
 }
 return ui.app{title="Prisme", width=480, height=320,
     root=ui.Column{style={grow=true, background="$surface",
@@ -1020,10 +1024,13 @@ P.theme{scheme="outremer", mode="light"}
 local term = ui.state("")
 local last = ui.state("输入 heart 试试")
 local view = ui.Column{gap=6,
-    P.CommandPalette{id="cmd",width=224,query=term,limit=2,
-        items={{key="收藏",text="加入收藏",icon="heart",keywords="heart"},
-            {key="归档",text="归档作品",icon="book",keywords="archive"}},
-        onSelect=function(key) last:set("已"..key) end},
+    -- 为两条命令预留空间，筛选时搜索框和提示保持原位。
+    ui.Column{style={height=124},
+        P.CommandPalette{id="cmd",width=232,query=term,limit=2,
+            items={{key="收藏",text="加入收藏",icon="heart",keywords="heart"},
+                {key="归档",text="归档作品",icon="book",keywords="archive"}},
+            onSelect=function(key) last:set("已"..key) end},
+    },
     P.Text{role="small",text=last},
 }
 return ui.app{title="Prisme", width=480, height=320,
