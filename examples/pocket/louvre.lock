@@ -1,0 +1,8 @@
+format = 2
+manifest_sha256 = "41b95213f52a6162daf536a86e5cc19daf40a88db1b74552434492c9d95b83ce"
+
+[[package]]
+name = "prisme"
+version = "0.2.0"
+source = "path+../../packages/prisme"
+sha256 = "1cc2d0551ce740d8dee3e8ca34d763b7fdcc36fcb57e1d0b61a7a6dae229fc8f"

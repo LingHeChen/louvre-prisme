@@ -1,0 +1,25 @@
+# Prisme 0.2.0 for Louvre UI
+
+> 纯 Luau 组件库，使用 Louvre CLI 0.5.0。已有项目运行 `louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --source`。脚本中用 `local P = require("prisme")` 和 `local ui = require("ui")`。不需要 Rust。
+
+## 首选资料
+
+- [60 个独立可运行的入口脚本](https://linghechen.github.io/louvre-prisme/Prisme.md)
+- [完整参数类型](https://raw.githubusercontent.com/LingHeChen/louvre-prisme/v0.2.0/packages/prisme/types.luau)
+- [组件 API、主题和状态约定](https://raw.githubusercontent.com/LingHeChen/louvre-prisme/v0.2.0/packages/prisme/README.md)
+- [Louvre UI 框架文档](https://linghechen.github.io/louvre-ui/docs/ai/)
+
+## 应用示例
+
+- [Pocket 容器布局、收藏与时间选择](https://raw.githubusercontent.com/LingHeChen/louvre-prisme/v0.2.0/examples/pocket/src/main.luau)
+- [Studio 与独立基础包集成](https://raw.githubusercontent.com/LingHeChen/louvre-prisme/v0.2.0/examples/studio/README.md)
+- [Studio 交互界面](https://raw.githubusercontent.com/LingHeChen/louvre-prisme/v0.2.0/examples/studio/src/main.luau)
+- [Studio 数据和生命周期](https://raw.githubusercontent.com/LingHeChen/louvre-prisme/v0.2.0/examples/studio/src/model.luau)
+
+## 编写与验证
+
+- 交互控件使用稳定的唯一 id。用 ui.state 保存可写状态，用 ui.binding 派生只读值。不要在渲染函数里创建应用状态或写状态。
+- 从示例中选取需要的组件。合并多个脚本时只保留一个 ui.app 入口。将窗口监听留在应用层，传入实际容器尺寸和安全区。
+- 核心包无原生扩展或权限。Studio 的九个 GitHub 依赖只供应用集成示例使用。
+- 新建项目默认入口为 src/main.luau。运行 louvre check . 验证，louvre dev . 开发，louvre build . 构建桌面应用。移动预览没有 iOS 原生打包能力。
+- [项目许可 MITNC-1.0](https://github.com/LingHeChen/louvre-prisme/blob/v0.2.0/LICENSE)

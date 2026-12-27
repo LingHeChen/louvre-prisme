@@ -1,0 +1,19 @@
+entry = "src/main.luau"
+
+[package]
+name = "Prisme"
+version = "0.2.0"
+identifier = "org.louvre-ui.prisme"
+assets = ["assets/outremer.png", "assets/grenat.png", "assets/malachite.png", "assets/prisme.svg", "assets/prisme-inverse.svg"]
+
+[dependencies]
+prisme = { path = "../../packages/prisme" }
+
+[permissions]
+clipboard = true
+
+[scripts]
+start = "louvre run ."
+dev = "louvre dev ."
+check = "louvre check ."
+build = "louvre build ."

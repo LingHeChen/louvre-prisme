@@ -1,0 +1,71 @@
+# Prisme · Louvre UI
+
+为 [Louvre UI](https://github.com/LingHeChen/louvre-ui) 设计的纯 Luau 组件库。60 个组件、48 个矢量图标、9 种文字层级，群青、石榴红和孔雀绿各有明暗两套主题。应用只安装组件代码、类型和许可，图录的图片和示例依赖留在项目里。
+
+[交互图录](https://linghechen.github.io/louvre-prisme/) · [移动导览](https://linghechen.github.io/louvre-prisme/#mobile) · [组件 API](packages/prisme/README.md) · [60 份完整脚本](docs/COMPONENTS.md) · [AI 入口](llms.txt) · [离线下载](https://github.com/LingHeChen/louvre-prisme/releases/tag/v0.2.0)
+
+[![Prisme 原生展厅，群青主题与可操作的按钮、开关和步进器](docs/prisme/gallery.png)](https://linghechen.github.io/louvre-prisme/#collection)
+
+## 从 GitHub 安装
+
+使用 [Louvre CLI 0.5.0](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.5.0)。已有项目直接运行最后一行，纯 Luau 包无需安装 Rust。
+
+```sh
+louvre new prisme-demo
+cd prisme-demo
+louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --source
+```
+
+把下面的脚本保存为 `src/main.luau`。`P.theme` 在此应用内启用主题，`model` 保存用户改动。
+
+```luau
+--!strict
+local ui = require("ui")
+local P = require("prisme")
+P.theme{scheme="outremer", mode="light"}
+
+local people = ui.state(2)
+return ui.app{title="Prisme", width=440, height=240,
+    root=ui.Column{gap=16, style={grow=true, background="$surface",
+        align_items="center", justify_content="center"},
+        P.Text{role="title", text="参观人数"},
+        P.Stepper{id="people", model=people, min=1, max=8},
+    },
+}
+```
+
+```sh
+louvre check .
+louvre dev .
+# 关闭预览后，在当前桌面平台打包
+louvre build .
+```
+
+只需要一份小体积的发行包时，将 `--source` 换成 `--prebuilt`。也可以把 [prisme-0.2.0.lvpk](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.0/prisme-0.2.0.lvpk) 放入项目根目录，用 `louvre add prisme --path ./prisme-0.2.0.lvpk` 离线安装。三种方式任选一种。将 `louvre.toml` 和 `louvre.lock` 提交到项目，使用本地路径的项目还需要保留对应文件。
+
+## 运行三个示例
+
+以下命令从本仓库根目录执行。直接使用 [源码套件](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.0/Prisme-0.2.0.zip) 时，还可在 `starter` 目录运行 `louvre sync --offline` 和 `louvre dev .`，逐个尝试 `recipes` 中的脚本。
+
+| 示例 | 准备 | 启动 |
+| --- | --- | --- |
+| [Prisme 展厅](docs/PRISME.md) | `louvre sync examples/prisme --locked --offline` | `louvre run examples/prisme` |
+| [Pocket 移动导览](examples/pocket) | `louvre sync examples/pocket --locked --offline` | `louvre run examples/pocket` |
+| [Studio 展签工作台](examples/studio) | `louvre sync examples/studio --locked` | `louvre run examples/studio` |
+
+**Pocket** 让目录、收藏和预约时间在单页与双栏之间共享状态。试试改变窗口大小，或在[在线图录](https://linghechen.github.io/louvre-prisme/#mobile)中切换视图。布局按可用空间计算，安全区由宿主传入。当前 Louvre CLI 支持桌面打包。iPhone 和 iPad 的验证针对模拟器中的 WebKit 预览，尚无原生 GPUI iOS 应用或 IPA。
+
+<p>
+  <img src="docs/prisme/pocket.png" width="28%" alt="窄屏的展厅列表和底部导航">
+  <img src="docs/prisme/pocket-wide.png" width="66%" alt="宽屏的侧栏、展品目录和详情">
+</p>
+
+**Studio** 用 [louvre-packages](https://github.com/LingHeChen/louvre-packages) 的 9 个基础包接通目录树、表格、表单校验、历史记录、查询和图表。首次同步需要网络。示例数据保存在内存中，Prisme 本身不依赖这些包。
+
+[![Studio 中的目录树、数据表和展签编辑表单](docs/prisme/studio.png)](examples/studio)
+
+## 继续阅读
+
+- [组件参数和状态约定](packages/prisme/README.md) 与 [Luau 类型声明](packages/prisme/types.luau)
+- [构建图录、运行测试和打包](docs/PRISME.md) 与 [完整示例源文件](examples/prisme/src/samples.luau)
+- [MITNC-1.0 许可](LICENSE)

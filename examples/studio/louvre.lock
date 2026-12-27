@@ -1,0 +1,98 @@
+format = 2
+manifest_sha256 = "916e3220ee90e6994f4d73ad8ee9524175bdce21e21d1e1cb1942ccea9fbb761"
+
+[[package]]
+name = "charts"
+version = "0.1.0"
+source = "github.com/LingHeChen/louvre-packages"
+mode = "source"
+commit = "4cc837a5257cad17c3cfd3c53895798401415b6a"
+subdir = "packages/charts"
+sha256 = "4603d4823ead9220a8a04261147c6dc90760fbf2598dff31c2ebd9c6f75db9e7"
+tree_sha256 = "5be4b382e1844ae759f2593602574960fdb6d3925c95280752750b7d18bd2abc"
+
+[[package]]
+name = "datagrid"
+version = "0.1.0"
+source = "github.com/LingHeChen/louvre-packages"
+mode = "source"
+commit = "4cc837a5257cad17c3cfd3c53895798401415b6a"
+subdir = "packages/datagrid"
+sha256 = "6762740465562ef7855bc0a1b9f6e551002a6f24bf7c279895a1cbdb9c299348"
+tree_sha256 = "5be4b382e1844ae759f2593602574960fdb6d3925c95280752750b7d18bd2abc"
+
+[[package]]
+name = "forms"
+version = "0.1.0"
+source = "github.com/LingHeChen/louvre-packages"
+mode = "source"
+commit = "4cc837a5257cad17c3cfd3c53895798401415b6a"
+subdir = "packages/forms"
+sha256 = "5daa2929ecced191757fc45eaecbf8ab34fc29bf46f9a3a6467271fd2df0ab33"
+tree_sha256 = "5be4b382e1844ae759f2593602574960fdb6d3925c95280752750b7d18bd2abc"
+
+[[package]]
+name = "history"
+version = "0.1.0"
+source = "github.com/LingHeChen/louvre-packages"
+mode = "source"
+commit = "4cc837a5257cad17c3cfd3c53895798401415b6a"
+subdir = "packages/history"
+sha256 = "02c79d55fe142b96c8a1dc524d96c215eb0f09d673fa1a0b9462f635006e2b45"
+tree_sha256 = "5be4b382e1844ae759f2593602574960fdb6d3925c95280752750b7d18bd2abc"
+
+[[package]]
+name = "icons"
+version = "0.1.0"
+source = "github.com/LingHeChen/louvre-packages"
+mode = "source"
+commit = "4cc837a5257cad17c3cfd3c53895798401415b6a"
+subdir = "packages/icons"
+sha256 = "742f918dc6d2f3002d2281769e706d369c0ad6c6db29a4a815c45b5f84c66e11"
+tree_sha256 = "5be4b382e1844ae759f2593602574960fdb6d3925c95280752750b7d18bd2abc"
+
+[[package]]
+name = "kit"
+version = "0.1.0"
+source = "github.com/LingHeChen/louvre-packages"
+mode = "source"
+commit = "4cc837a5257cad17c3cfd3c53895798401415b6a"
+subdir = "packages/kit"
+sha256 = "100da413b14baa8feb99ac1b281d478a44af57a4f8aaa9afabf5f12fb38938c0"
+tree_sha256 = "5be4b382e1844ae759f2593602574960fdb6d3925c95280752750b7d18bd2abc"
+
+[[package]]
+name = "prisme"
+version = "0.2.0"
+source = "path+../../packages/prisme"
+sha256 = "1cc2d0551ce740d8dee3e8ca34d763b7fdcc36fcb57e1d0b61a7a6dae229fc8f"
+
+[[package]]
+name = "query"
+version = "0.1.0"
+source = "github.com/LingHeChen/louvre-packages"
+mode = "source"
+commit = "4cc837a5257cad17c3cfd3c53895798401415b6a"
+subdir = "packages/query"
+sha256 = "85b86a90bb6ab9e906c3b3689e9c735cbbcfdea0fab694444242401bf1f1e69f"
+tree_sha256 = "5be4b382e1844ae759f2593602574960fdb6d3925c95280752750b7d18bd2abc"
+
+[[package]]
+name = "statekit"
+version = "0.1.0"
+source = "github.com/LingHeChen/louvre-packages"
+mode = "source"
+commit = "4cc837a5257cad17c3cfd3c53895798401415b6a"
+subdir = "packages/statekit"
+sha256 = "9b8614264133a2d30a1896a40a9c5ad7f1e1732610fac9a2bf8cd9e486b472df"
+tree_sha256 = "5be4b382e1844ae759f2593602574960fdb6d3925c95280752750b7d18bd2abc"
+
+[[package]]
+name = "treeview"
+version = "0.1.0"
+source = "github.com/LingHeChen/louvre-packages"
+mode = "source"
+commit = "4cc837a5257cad17c3cfd3c53895798401415b6a"
+subdir = "packages/treeview"
+sha256 = "236c94333efef3e99a1ad5f25ecba4218a55f28f3b502b5ab93c8ac5b53777a3"
+tree_sha256 = "5be4b382e1844ae759f2593602574960fdb6d3925c95280752750b7d18bd2abc"

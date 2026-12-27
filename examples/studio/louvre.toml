@@ -1,0 +1,18 @@
+entry = "src/main.luau"
+
+[package]
+name = "Prisme Studio"
+version = "0.2.0"
+identifier = "org.louvre-ui.prisme.studio"
+
+[dependencies]
+prisme = { path = "../../packages/prisme" }
+statekit = { version = "^0.1.0", github = "LingHeChen/louvre-packages", mode = "source", rev = "4cc837a5257cad17c3cfd3c53895798401415b6a", subdir = "packages/statekit" }
+forms = { version = "^0.1.0", github = "LingHeChen/louvre-packages", mode = "source", rev = "4cc837a5257cad17c3cfd3c53895798401415b6a", subdir = "packages/forms" }
+charts = { version = "^0.1.0", github = "LingHeChen/louvre-packages", mode = "source", rev = "4cc837a5257cad17c3cfd3c53895798401415b6a", subdir = "packages/charts" }
+treeview = { version = "^0.1.0", github = "LingHeChen/louvre-packages", mode = "source", rev = "4cc837a5257cad17c3cfd3c53895798401415b6a", subdir = "packages/treeview" }
+datagrid = { version = "^0.1.0", github = "LingHeChen/louvre-packages", mode = "source", rev = "4cc837a5257cad17c3cfd3c53895798401415b6a", subdir = "packages/datagrid" }
+history = { version = "^0.1.0", github = "LingHeChen/louvre-packages", mode = "source", rev = "4cc837a5257cad17c3cfd3c53895798401415b6a", subdir = "packages/history" }
+icons = { version = "^0.1.0", github = "LingHeChen/louvre-packages", mode = "source", rev = "4cc837a5257cad17c3cfd3c53895798401415b6a", subdir = "packages/icons" }
+kit = { version = "^0.1.0", github = "LingHeChen/louvre-packages", mode = "source", rev = "4cc837a5257cad17c3cfd3c53895798401415b6a", subdir = "packages/kit" }
+query = { version = "^0.1.0", github = "LingHeChen/louvre-packages", mode = "source", rev = "4cc837a5257cad17c3cfd3c53895798401415b6a", subdir = "packages/query" }

@@ -1,0 +1,9 @@
+entry = "src/main.luau"
+
+[package]
+name = "Prisme Pocket"
+version = "0.2.0"
+identifier = "org.louvre-ui.prisme.pocket"
+
+[dependencies]
+prisme = { path = "../../packages/prisme" }

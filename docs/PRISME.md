@@ -1,0 +1,91 @@
+# Prisme 0.2.0 · 开发与验证
+
+[交互图录](https://linghechen.github.io/louvre-prisme/) · [组件 API](../packages/prisme/README.md) · [类型声明](../packages/prisme/types.luau) · [60 个入口脚本](COMPONENTS.md) · [许可](../LICENSE)
+
+## 安装到自己的项目
+
+在项目目录中用 [Louvre CLI 0.5.0](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.5.0) 从 GitHub 按标签安装。
+
+```sh
+louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --source
+```
+
+也可用 `--prebuilt` 取代 `--source`，从同一版 GitHub Release 下载可移植的 `.lvpk`。拿到离线文件后，放在项目根目录并执行 `louvre add prisme --path ./prisme-0.2.0.lvpk`。只需选择一种来源。保存 `louvre.toml` 和 `louvre.lock`，用 `louvre sync --locked` 复现。
+
+从[示例手册](COMPONENTS.md)复制一个完整脚本到 `src/main.luau`。运行 `louvre check .` 和 `louvre dev .`，结束预览后用 `louvre build .` 在当前桌面平台打包。使用 Prisme 无需 Rust 工具链。
+
+## 浏览展厅
+
+在本仓库的根目录执行以下命令。展厅的依赖指向仓库内的包，首次运行也可离线。
+
+```sh
+louvre sync examples/prisme --locked --offline
+louvre run examples/prisme
+```
+
+![展厅中的群青主题](prisme/gallery.png)
+
+- **展厅**有三幅为图录制作的生成图像。切换作品也会改变主题，保留已输入的内容和选项。大幅图片仅供示例应用使用。
+- **组件库**支持按中英文名或类别筛选。回车打开第一项，复制的完整脚本包含导入、当前主题和窗口入口。示例源码和导出代码都来自 [samples.luau](../examples/prisme/src/samples.luau)。
+- **设计规范**列出主题色值、48 个矢量图标及 9 种文字角色。`P.Facet` 通过画布指令绘制。
+- **预约示例**把选择、输入、计数与提交反馈组合成一次参观预约。
+- **使用指南**提供从 GitHub 安装、复制起始脚本、开发和打包的命令。
+
+原生展厅用 macOS 的 ⌘ 或 Windows、Linux 的 Ctrl 搭配数字键 1–5 切页，7–9 选主色，D 切换明暗。该应用声明了剪贴板权限，用于复制代码、色值和名称。Prisme 包本身没有权限声明、原生扩展和网络依赖。
+
+[移动导览](../examples/pocket) 演示单页和双栏自适应。[展签工作台](../examples/studio) 展示九个外部包的集成，首次运行需联网同步。两个示例都保留了桌面入口，实际布局按容器的逻辑尺寸切换。
+
+## 修改与回归
+
+以下脚本使用 Python 3.9 或更新版本。准备好 `louvre` 命令，也可以传 `--cli PATH`。修改组件后依次在三个示例目录执行 `louvre update prisme --offline`，然后更新完整脚本和手册。
+
+```sh
+(cd examples/prisme && louvre update prisme --offline)
+(cd examples/pocket && louvre update prisme --offline)
+(cd examples/studio && louvre update prisme --offline)
+python3 scripts/check_prisme.py --write
+python3 scripts/check_prisme.py
+```
+
+检查会新建临时项目，验证所有导出均有示例、展示目录与示例顺序一致、离线包与锁文件摘要一致，并分别运行组件测试和每个完整入口。`--types` 需要 `luau-analyze` 可执行文件，可以用 `LUAU_ANALYZE` 指定路径。`--ecosystem` 会额外同步并验证 Studio 的九个 GitHub 依赖。
+
+事件回放使用支持 `inspect --replay` 的 [Louvre 开发版](https://github.com/LingHeChen/louvre-ui/tree/eef51567e61776b862014e34b37a7a35bf517003)，可用 `--inspect-cli` 单独指定。没有相应能力的 0.5.0 会跳过事件回放。严格验证时运行以下命令，并把 `LOUVRE_INSPECT` 设为开发版 CLI 路径。
+
+```sh
+python3 scripts/check_prisme.py --types --ecosystem --inspect-cli "$LOUVRE_INSPECT" --require-replay
+```
+
+事件覆盖布局断点、越界、重复选项、闰年、跨午夜、标签去重、编辑保存与取消、键盘退格、预约、展厅切页、工作台撤销重做和查询。开发版跑原生表格事件，0.5.0 跑分页列表。单独的桌面截图只用于视觉核对。
+
+## 构建离线网页和发行文件
+
+```sh
+python3 scripts/build_prisme_reference.py -o target/Prisme.html
+python3 scripts/package_prisme.py --book
+```
+
+打包脚本默认输出到 `dist/prisme`，已有同名文件时可用 `-o` 指向新目录。输出包括桌面应用、组件包、源码套件、`Prisme.html` 和 `Prisme.md`。macOS 构建将本机应用作临时签名，并检查内嵌入口。该签名仅适合本地验证，不包含 Developer ID 或公证。
+
+首次构建网页会从公开来源读取 [Louvre UI 固定提交](https://github.com/LingHeChen/louvre-ui/tree/eef51567e61776b862014e34b37a7a35bf517003) 与 [Luau Web 1.5.1](https://www.npmjs.com/package/luau-web/v/1.5.1)。[构建器](../scripts/prisme_runtime.py)验证所用文件的 SHA-256，缓存到 `target/docs-deps`。生成的单文件手册可以离线打开。页面在 Web Worker 里运行内嵌的 Luau 示例，交互后只传回有变化的预览。网页和桌面端的输入法、字体、焦点和动画细节可能不同。
+
+如需在本地检查网页，先在独立 Python 环境中安装 Playwright 及对应的浏览器。
+
+```sh
+python3 -m pip install playwright
+python3 -m playwright install chromium webkit firefox
+python3 scripts/check_prisme_reference.py --browser chromium --browser webkit --browser firefox
+```
+
+网页测试阻断外部网络请求，覆盖 320 至 1440 像素的 9 种宽度、编辑与导航、主题保持、三种安装命令、60 个源码面板和 5 项下载。复制测试通过模拟剪贴板核对文本。组件源代码、主题和离线包会再与仓库文件逐项比对。
+
+## iOS 验证边界
+
+macOS 上安装 Xcode 和相应的 iOS Simulator 运行时后，可用以下脚本验证 **WebKit 图录**。脚本仅为本次测试创建临时设备，结束后删除。通过重复 `--model` 可以指定本地可用的模拟器机型。
+
+```sh
+python3 scripts/check_prisme_ios.py dist/prisme/Prisme.html
+```
+
+iPhone 17 覆盖竖屏、横屏和恢复，iPad mini 覆盖宽栏、390 点窄栏和恢复。测试在 WKWebView 中触发页面交互，检查布局切换前后的收藏、时间和主题，记录安全区、按钮目标和截图。iPad 的窄栏由宿主缩小网页容器模拟。输出位于 `target/ios-prisme`。
+
+当前范围包含安全区处理、最低 44 点的移动导览按钮、短屏滚动和明暗主题。Louvre UI 0.5.0 尚无原生 iOS 宿主或 IPA 构建目标。系统动态字体、VoiceOver、手势返回、系统弹层和真机触控仍待验证。
