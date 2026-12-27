@@ -12,7 +12,19 @@ louvre add prisme --github LingHeChen/louvre-prisme@v0.2.0 --source
 
 也可用 `--prebuilt` 取代 `--source`，从同一版 GitHub Release 下载可移植的 `.lvpk`。拿到离线文件后，放在项目根目录并执行 `louvre add prisme --path ./prisme-0.2.0.lvpk`。只需选择一种来源。保存 `louvre.toml` 和 `louvre.lock`，用 `louvre sync --locked` 复现。
 
+如果习惯把 GitHub 仓库路径作为包名，下面这条也是源码安装命令。显式写上 `packages/prisme` 可以让 CLI 推断出正确的导入名 `prisme`。
+
+```sh
+louvre add github.com/LingHeChen/louvre-prisme/packages/prisme@v0.2.0 --source
+```
+
+GitHub 源码模式会固定版本标签、提交、源码树摘要和包摘要。发行包模式记录具体资产。GitHub 依赖依靠项目内的 `.louvre` 目录做离线同步。新检出或移除缓存后需要先联网执行 `louvre sync --locked`，或提前保留离线包并使用本地路径。
+
 从[示例手册](COMPONENTS.md)复制一个完整脚本到 `src/main.luau`。运行 `louvre check .` 和 `louvre dev .`，结束预览后用 `louvre build .` 在当前桌面平台打包。使用 Prisme 无需 Rust 工具链。
+
+### 开发时保留输入
+
+切换布局、重新载入脚本和关闭后重启是三件事。布局切换时把 `ui.state` 留在布局函数外，就能继续使用原状态。执行 `louvre dev .` 时，如果希望改代码以后也保留数字或文本，在初始化时给状态加唯一的第二个参数。例如把图录起始脚本的 `ui.state(2)` 改为 `ui.state(2, "visit.people")`。不要给多个组件实例分配相同键。跨应用重启保存数据需要应用自己的存储。
 
 ## 浏览展厅
 
@@ -48,6 +60,8 @@ python3 scripts/check_prisme.py
 ```
 
 检查会新建临时项目，验证所有导出均有示例、展示目录与示例顺序一致、离线包与锁文件摘要一致，并分别运行组件测试和每个完整入口。`--types` 需要 `luau-analyze` 可执行文件，可以用 `LUAU_ANALYZE` 指定路径。`--ecosystem` 会额外同步并验证 Studio 的九个 GitHub 依赖。
+
+发布后可在主分支运行 `python3 scripts/check_prisme.py --github --types`。脚本使用图录里的两条 GitHub 安装命令分别创建临时项目，先核对包摘要，再做缓存内离线同步、移除缓存后的联网恢复、重复离线同步、类型检查和桌面构建。
 
 事件回放使用支持 `inspect --replay` 的 [Louvre 开发版](https://github.com/LingHeChen/louvre-ui/tree/eef51567e61776b862014e34b37a7a35bf517003)，可用 `--inspect-cli` 单独指定。没有相应能力的 0.5.0 会跳过事件回放。严格验证时运行以下命令，并把 `LOUVRE_INSPECT` 设为开发版 CLI 路径。
 
@@ -87,8 +101,10 @@ macOS 上安装 Xcode 和相应的 iOS Simulator 运行时后，可用以下脚�
 
 ```sh
 python3 scripts/check_prisme_ios.py dist/prisme/Prisme.html
+# 额外比较小屏与大屏 iPhone
+python3 scripts/check_prisme_ios.py dist/prisme/Prisme.html --model iPhone-SE-3rd-generation --model iPhone-17-Pro-Max
 ```
 
-iPhone 17 覆盖竖屏、横屏和恢复，iPad mini 覆盖宽栏、390 点窄栏和恢复。测试在 WKWebView 中触发页面交互，检查布局切换前后的收藏、时间和主题，记录安全区、按钮目标和截图。iPad 的窄栏由宿主缩小网页容器模拟。输出位于 `target/ios-prisme`。
+iPhone 17 覆盖竖屏、横屏和恢复，iPad mini 覆盖宽栏、390 点窄栏和恢复。测试在 WKWebView 中触发页面交互，检查布局切换前后的收藏、时间和主题，记录安全区、按钮目标和截图。iPad 的窄栏由宿主缩小网页容器模拟。输出位于 `target/ios-prisme`。用 main 分支的脚本检查已发布的 HTML 时，截图前还会等到页面在吸顶栏下方连续稳定，避免冷启动的异步滚动影响截图。
 
 当前范围包含安全区处理、最低 44 点的移动导览按钮、短屏滚动和明暗主题。Louvre UI 0.5.0 尚无原生 iOS 宿主或 IPA 构建目标。系统动态字体、VoiceOver、手势返回、系统弹层和真机触控仍待验证。

@@ -23,6 +23,7 @@ const tap = async name=>{
   node.click();
 };
 try {
+  document.documentElement.style.scrollBehavior='auto';
   await until(()=>id('pocket.nav'),'Could not load Pocket');
   await until(()=>phase==='landscape'?innerWidth>innerHeight:innerWidth<innerHeight,'Orientation unchanged');
   if (phase==='column') await until(()=>innerWidth===390,'Narrow column not applied');
@@ -70,10 +71,21 @@ try {
   const lens=one('#pocket-lens');
   const scroll=one('#pocket-view [data-kind=Scroll]');
   if (scroll) scroll.scrollTop=0;
-  document.documentElement.style.scrollBehavior='auto';
+  // On a cold simulator WebKit may deliver a pending scrollIntoView after a
+  // later relative scroll. Wait for the intended framing across several ticks.
+  let stable=0;
+  await until(()=>{
+    const header=one('header').getBoundingClientRect();
+    const box=lens.getBoundingClientRect();
+    const top=header.bottom+Math.max(5,(innerHeight-header.bottom-box.height)*0.43);
+    if (Math.abs(box.top-top)>2) {
+      stable=0;
+      window.scrollTo({top:window.scrollY+box.top-top,behavior:'instant'});
+      return false;
+    }
+    return ++stable>=4;
+  },'Preview did not settle below the sticky header');
   const header=one('header').getBoundingClientRect();
-  window.scrollBy(0,lens.getBoundingClientRect().top-header.bottom-Math.max(5,(innerHeight-header.height-lens.clientHeight)*0.43));
-  await wait(220);
   const rect=lens.getBoundingClientRect();
   assert(rect.top>=header.bottom-2 && rect.bottom<=innerHeight+1,'Vertical clipping '+JSON.stringify(rect));
   const hits=[...lens.querySelectorAll('button')].map(el=>el.getBoundingClientRect());

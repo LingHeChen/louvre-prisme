@@ -132,7 +132,7 @@ def run(binary, *params, cwd, env):
     return result.stdout
 
 
-def verify(cli, inspect_cli, examples, types, require_replay, work, ecosystem):
+def verify(cli, inspect_cli, examples, types, require_replay, work, ecosystem, github):
     env = {**os.environ, "LOUVRE_HOME": str(work / "profile")}
     project = work / "sandbox"
     archive = work / ARCHIVE
@@ -213,6 +213,36 @@ def verify(cli, inspect_cli, examples, types, require_replay, work, ecosystem):
     if INSTALL not in guide or ARCHIVE not in guide:
         raise ValueError("Update the installation commands in the native gallery")
     pre, post = script_frames()
+    if github:
+        # Check the commands from the book in isolated consumer projects.
+        # A release must match the reviewed local package before running it.
+        for mode, command in (("source", INSTALL), ("prebuilt", PREBUILT)):
+            consumer = work / ("customer-" + mode)
+            louvre("new", consumer.name)
+            louvre(*command.split()[1:], cwd=consumer)
+            lock = consumer / "louvre.lock"
+            installed = lock.read_text(encoding="utf-8")
+            expected = (f'source = "github.com/{REPO}"', f'mode = "{mode}"',
+                        f'version = "{VERSION}"', f'tag = "v{VERSION}"', f'sha256 = "{digest}"')
+            if installed.count("[[package]]") != 1 or any(line not in installed.splitlines() for line in expected):
+                raise ValueError(f"Unexpected {mode} dependency in {lock.name}")
+            if mode == "source" and not re.search(r'(?m)^commit = "[a-f0-9]{40}"$', installed):
+                raise ValueError("Missing source revision in lock")
+            louvre("sync", "--locked", "--offline", cwd=consumer)
+            # A cold checkout needs network once. Preserve the original
+            # installation to ensure the project cache cannot mask an error.
+            (consumer / ".louvre").rename(work / ("first-" + mode))
+            louvre("sync", "--locked", cwd=consumer)
+            louvre("sync", "--locked", "--offline", cwd=consumer)
+            if lock.read_text(encoding="utf-8") != installed:
+                raise ValueError("Locked install changed the original dependency lock")
+            main = consumer / "src/main.luau"
+            shutil.copyfile(work / "examples/pocket/src/main.luau", main)
+            print(f"GitHub {mode} Pocket:", check(consumer).strip())
+            main.write_text(pre % ("outremer", "light") + examples["Stepper"] + post, encoding="utf-8")
+            print(f"GitHub {mode} starter:", check(consumer).strip())
+            louvre("build", ".", cwd=consumer)
+            print(f"GitHub {mode} build passed ({digest[:12]})")
     palettes = [(scheme, mode) for scheme in ("outremer", "grenat", "malachite") for mode in ("light", "dark")]
     for index, (name, body) in enumerate(examples.items()):
         script = (pre % palettes[index % len(palettes)]) + body + post
@@ -247,6 +277,7 @@ def main():
     parser.add_argument("--types", action="store_true", help="also run luau-analyze")
     parser.add_argument("--inspect-cli", help="alternate executable with inspect --replay")
     parser.add_argument("--require-replay", action="store_true", help="fail instead of skipping event tests")
+    parser.add_argument("--github", action="store_true", help="install both public release modes, restore the locks and build")
     parser.add_argument("--ecosystem", action="store_true", help="also fetch the pinned GitHub packages and test Studio")
     args = parser.parse_args()
     examples = generate(args.write)
@@ -258,7 +289,7 @@ def main():
         parser.error("Louvre CLI not found")
     with tempfile.TemporaryDirectory(prefix="prisme-") as temp:
         verify(Path(cli).resolve(), Path(inspect_cli).resolve(), examples, args.types,
-               args.require_replay, Path(temp), args.ecosystem)
+               args.require_replay, Path(temp), args.ecosystem, args.github)
 
 
 if __name__ == "__main__":

@@ -24,7 +24,7 @@ local ui = require("ui")
 local P = require("prisme")
 P.theme{scheme="outremer", mode="light"}
 
-local people = ui.state(2)
+local people = ui.state(2, "visit.people")
 return ui.app{title="Prisme", width=440, height=240,
     root=ui.Column{gap=16, style={grow=true, background="$surface",
         align_items="center", justify_content="center"},
@@ -41,7 +41,11 @@ louvre dev .
 louvre build .
 ```
 
-只需要一份小体积的发行包时，将 `--source` 换成 `--prebuilt`。也可以把 [prisme-0.2.0.lvpk](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.0/prisme-0.2.0.lvpk) 放入项目根目录，用 `louvre add prisme --path ./prisme-0.2.0.lvpk` 离线安装。三种方式任选一种。将 `louvre.toml` 和 `louvre.lock` 提交到项目，使用本地路径的项目还需要保留对应文件。
+试试先把人数调到 1，在 `louvre dev .` 运行时把 `mode="light"` 改成 `mode="dark"` 并保存。这次热重载会保留人数，因为 `visit.people` 是唯一的状态键。控件的 `id` 用于事件和焦点，不能代替状态键。重启应用后仍从初始值开始。
+
+只下载组件包时，把 `--source` 换成 `--prebuilt`。完全离线时，把 [prisme-0.2.0.lvpk](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.0/prisme-0.2.0.lvpk) 放入项目根目录，用 `louvre add prisme --path ./prisme-0.2.0.lvpk` 安装。三种方式任选一种。
+
+**团队复现**时提交 `louvre.toml` 和 `louvre.lock`。GitHub 依赖首次使用或移除项目的 `.louvre` 缓存后，需联网执行 `louvre sync --locked`。缓存完整时可以加 `--offline`。使用本地路径的项目还需保留对应的包文件。
 
 ## 运行三个示例
 
