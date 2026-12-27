@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Prisme 为 Louvre UI 提供 @@COUNT@@ 个纯 Luau 组件。试用移动导览和自适应布局，复制脚本，从 GitHub 安装。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; img-src data: blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src @@LOCAL@@blob:; img-src @@LOCAL@@data: blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="@@ICON@@">
 <title>Prisme · Louvre UI 组件图录</title>
 <style>@@STYLE@@</style>
@@ -76,7 +76,7 @@
     <div id="shelf" aria-busy="true"></div>
     <div id="empty" hidden>没有匹配的组件。<button class="minor" id="clear">清除筛选</button></div>
     <button id="expand" class="btn outline">显示全部 @@COUNT@@ 个组件</button>
-    <p class="note">预览由内嵌 Luau 运行，浏览器负责绘制。打开代码可下载完整脚本，在桌面查看 GPUI 实际效果。</p>
+    <p class="note">预览由 Luau 运行，浏览器负责绘制。打开代码可下载完整脚本，在桌面查看 GPUI 实际效果。</p>
   </section>
   <section id="mobile" class="chapter" aria-label="移动端适配">
     <div class="section-bar"><h2>掌上导览</h2><span class="chapter-end">Prisme Pocket</span></div>
@@ -142,7 +142,7 @@ cd prisme-demo
 louvre run examples/studio</code></pre>
         <a class="minor" href="https://github.com/@@REPO@@/tree/v@@VERSION@@/examples/studio" target="_blank" rel="noopener">查看工作台源码和接入说明 <svg class="ic"><use href="#i-up"/></svg></a>
       </div>
-      <img loading="lazy" src="@@STUDIO@@" alt="Prisme Studio 原生窗口，包含展厅目录、作品清单和展签编辑器">
+      <img loading="lazy" width="2240" height="1436" src="@@STUDIO@@" alt="Prisme Studio 原生窗口，包含展厅目录、作品清单和展签编辑器">
     </aside>
   </section>
 </main>

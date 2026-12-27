@@ -271,7 +271,7 @@ function pigments(theme) {
 const photos = book.pictures.map((url,i)=>{
   const img=new Image();
   img.alt=plates[i][2];
-  img.src=url;
+  if (i===0 || !book.workerPath) img.src=url;
   img.width=1774;img.height=887;
   find('pictures').append(img);
   return img;
@@ -285,8 +285,14 @@ function selectColor(index,send=true) {
   find('folio').textContent='0'+(palette+1);
   find('color-title').textContent=title[0];
   find('color-mode').textContent=title[1]+' · '+(night?'深色':'浅色');
+  const active=photos[palette];
+  const reveal=()=>{
+    if (photos[palette]===active) photos.forEach(img=>img.classList.toggle('on',img===active));
+  };
+  if (!active.hasAttribute('src')) active.src=book.pictures[palette];
+  if (active.complete && active.naturalWidth) reveal();
+  else active.onload=reveal;
   photos.forEach((img,i)=>{
-    img.classList.toggle('on',i===palette);
     img.setAttribute('aria-hidden',String(i!==palette));
     swatches[i].setAttribute('aria-pressed',String(i===palette));
   });
@@ -362,10 +368,18 @@ const runtime = previewView(showFailure, (frame,seq,paint)=>{
   }
   if (!live && count!==book.entries.length) throw Error('预览条目不完整');
   shelf.setAttribute('aria-busy','false');
-  if (!live) { live=true;resizeLens(); }
+  if (!live) {
+    live=true;
+    const error=find('load-error');
+    error.hidden=true;
+    error.textContent='';
+    resizeLens();
+  }
 });
-try { runtime.start(book.worker); } catch (e) { showFailure(e.message); }
-setTimeout(()=>{if(!live)showFailure('请使用支持 WebAssembly 的现代浏览器');},10000);
+try { runtime.start(book.worker,book.workerPath); } catch (e) { showFailure(e.message); }
+setTimeout(()=>{
+  if (!live && find('load-error').hidden) showFailure('请检查网络和浏览器的 WebAssembly 支持');
+},book.workerPath ? 45000 : 10000);
 document.addEventListener('keydown',e=>{
   if (e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target.matches('textarea,input,[contenteditable]')) return;
   if (sheet.open) {

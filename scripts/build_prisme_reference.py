@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble the offline interactive book. Runtime code is shared with the web playground."""
+"""Assemble the offline book or static site. Runtime code is shared with the web playground."""
 import argparse
 import base64
 import hashlib
@@ -88,7 +88,7 @@ def make_worker(engine, recipes):
     return wasm + shim + payload + read(BOOK / "worker.js")
 
 
-def assemble(cli, dest):
+def assemble(cli, dest, site=False):
     recipes = generate(False)
     prelude, epilogue = script_frames()
     with TemporaryDirectory(prefix="prisme-book-") as temp:
@@ -103,28 +103,51 @@ def assemble(cli, dest):
         assets = APP / "assets"
         categories = re.search(r'local groups=(\{[^\n]+\})', read(APP / "src/collection.luau"))[1]
         groups = json.loads("[" + categories[1:-1] + "]")
+        # Keep a single offline file. A hosted edition caches the worker
+        # and large, unchanged artwork independently of the HTML and recipes.
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        def artwork(source):
+            if not site:
+                return data_url(source, "image/png")
+            shutil.copyfile(source, dest.parent / source.name)
+            return source.name
+
+        interpreter = make_worker(lab / "engine", recipes)
+        worker_path = None
+        if site:
+            worker_hash = hashlib.sha256(interpreter.encode()).hexdigest()[:16]
+            worker_path = f"prisme-worker-{worker_hash}.js"
+            (dest.parent / worker_path).write_text(interpreter, encoding="utf-8")
+            (dest.parent / ".nojekyll").write_bytes(b"")
+            shutil.copyfile(ROOT / "docs/COMPONENTS.md", dest.parent / "Prisme.md")
+            shutil.copyfile(ROOT / "llms.txt", dest.parent / "llms.txt")
+            shutil.copyfile(lab / "licenses.txt", dest.parent / "licenses.txt")
+            shutil.copyfile(archive, dest.parent / ARCHIVE)
         data = dict(groups=groups, prebuilt=PREBUILT, pocket=read(POCKET), intro=intro(), entries=metadata(recipes), prelude=prelude, epilogue=epilogue,
-                    pictures=[data_url(assets / f"{name}.png","image/png")
+                    pictures=[artwork(assets / f"{name}.png")
                               for name in ("outremer","grenat","malachite")],
-                    archive=data_url(archive, "application/octet-stream"), filename=archive.name,
+                    archive=ARCHIVE if site else data_url(archive, "application/octet-stream"), filename=archive.name,
                     digest=digest, licenses=read(lab / "licenses.txt"),
-                    worker=make_worker(lab / "engine", recipes))
+                    workerPath=worker_path, worker=None if site else interpreter)
         wordmark = read(assets / "prisme.svg").replace('fill="#19191C"', 'fill="currentColor"')
-        fields = {"STUDIO":data_url(ROOT / "docs/prisme/studio.png","image/png"),
+        fields = {"STUDIO":artwork(ROOT / "docs/prisme/studio.png"),
+                  "LOCAL":"'self' " if site else "",
                   "COUNT":str(len(recipes)), "VERSION":VERSION, "INSTALL":INSTALL, "REPO":REPO, "ICON":data_url(APP / "Prisme.svg","image/svg+xml"), "WORDMARK":wordmark, "STYLE":read(BOOK/"reference.css"), "PAYLOAD":js(data),
                   "SCRIPT": read(lab/"render.js")+"\n" + read(BOOK/"preview.js")+"\n" + read(BOOK/"manual.js")}
         content = re.sub(r"@@([A-Z]+)@@", lambda match: fields[match[1]], read(BOOK / "index.html"))
-        dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(content, encoding="utf-8")
-    print(f"Offline book {dest} ({dest.stat().st_size:,} bytes)")
+    print(f"{'Site entry' if site else 'Offline book'} {dest} ({dest.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", default="louvre")
-    parser.add_argument("-o", "--output", type=Path, default=ROOT / "dist/prisme/Prisme.html")
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument("-o", "--output", type=Path, default=ROOT / "dist/prisme/Prisme.html")
+    target.add_argument("--site", type=Path, metavar="DIR", help="build a static website in a dedicated directory")
     options = parser.parse_args()
     binary = shutil.which(options.cli)
     if not binary:
         parser.error("Louvre CLI not found")
-    assemble(str(Path(binary).resolve()), options.output)
+    dest = options.site / "index.html" if options.site else options.output
+    assemble(str(Path(binary).resolve()), dest, site=bool(options.site))

@@ -113,11 +113,11 @@ function previewView(report, packet) {
       container.lastView = identity;
     }
   }
-  function start(code) {
+  function start(code, path) {
     engine?.terminate();
     if (workerURL) URL.revokeObjectURL(workerURL);
-    workerURL = URL.createObjectURL(new Blob([code], { type:'text/javascript' }));
-    engine = new Worker(workerURL);
+    workerURL = path ? null : URL.createObjectURL(new Blob([code], { type:'text/javascript' }));
+    engine = new Worker(path || workerURL);
     engine.onmessage = e => {
       const {error, result, seq} = e.data;
       if (error) return report(error);

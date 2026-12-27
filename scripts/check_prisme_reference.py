@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the generated reference via file:// with network access turned off."""
+"""Test the self-contained offline book or the hosted edition with same-origin assets."""
 import argparse
 import hashlib
 import os
@@ -13,16 +13,35 @@ from playwright.sync_api import expect, sync_playwright
 from check_prisme import APP, ARCHIVE, INSTALL, PREBUILT, ROOT, generate, manual as handbook, script_frames
 
 
+def limit_requests(page, url, errors):
+    # Require the offline book to be self-contained. The static site may only
+    # use resources from its own directory, including its dedicated worker.
+    local = url.startswith("file:")
+    folder = url.rsplit("/", 1)[0] + "/"
+    requests = []
+
+    def intercept(route):
+        resource = route.request.url
+        if local or not resource.startswith(folder):
+            errors.append(resource[:120])
+            route.abort()
+        else:
+            requests.append(resource)
+            route.continue_()
+    page.route(re.compile("^https?:"), intercept)
+    return requests
+
+
 def touch_test(browser, url, engine):
     # Use browser touch events and hit testing as well as DOM actions in the iOS probe.
     page = browser.new_page(has_touch=True, is_mobile=True, reduced_motion="reduce",
                             viewport={"width": 320, "height": 568})
-    page.route(re.compile("^https?:"), lambda route: route.abort())
     page.set_default_timeout(6000)
     errors = []
+    limit_requests(page, url, errors)
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.goto(url)
-    page.wait_for_selector("#shelf[aria-busy=false]", timeout=16000)
+    page.goto(url, wait_until="domcontentloaded", timeout=60000)
+    page.wait_for_selector("#shelf[aria-busy=false]", timeout=60000)
     lens = page.locator("#pocket-lens")
 
     def item(name):
@@ -86,9 +105,9 @@ def verify(engine, page_url, recipes, downloads):
     try:
         # WebKit's network-offline switch also prevents loading file:// on
         # some builds. Block network requests explicitly in every engine.
-        page = browser.new_page(offline=engine.name != "webkit", reduced_motion="reduce",
+        local = page_url.startswith("file:")
+        page = browser.new_page(offline=local and engine.name != "webkit", reduced_motion="reduce",
                                 viewport={"width": 1280, "height": 870})
-        page.route(re.compile("^https?:"), lambda route: route.abort())
         page.set_default_timeout(6000)
         page.add_init_script("""Object.defineProperty(navigator, 'clipboard', {
             value: {writeText: async value => {window.testCopy = value;}}, configurable:true
@@ -107,10 +126,14 @@ def verify(engine, page_url, recipes, downloads):
         }""")
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.on("request", lambda req: errors.append(req.url[:120]) if req.url.startswith("http") else None)
-        page.goto(page_url)
+        requests = limit_requests(page, page_url, errors)
+        page.goto(page_url, wait_until="domcontentloaded", timeout=60000)
         target = page.locator
-        page.wait_for_selector("#shelf[aria-busy=false]", timeout=16000)
+        page.wait_for_selector("#shelf[aria-busy=false]", timeout=60000)
+        expect(target("#pictures img.on")).to_have_count(1, timeout=60000)
+        assert target("#pictures img.on").evaluate("img => img.naturalWidth > 0")
+        if not local:
+            assert not any(r.endswith(("grenat.png", "malachite.png")) for r in requests), requests
         assert not target("#load-error").inner_text(), target("#load-error").inner_text()
         expect(target(".tile .demo > [data-kind]")).to_have_count(len(recipes))
         page.click("#expand")
@@ -202,13 +225,15 @@ def verify(engine, page_url, recipes, downloads):
         expect(handle("pocket.tab.visit")).to_have_attribute("aria-pressed", "true")
         expect(target("#pocket-view")).to_contain_text("10:45")
         page.click("#forward")
+        expect(target("#pictures img:nth-child(2).on")).to_have_count(1, timeout=60000)
+        assert target("#pictures img.on").evaluate("img => img.naturalWidth > 0")
         page.click("#theme")
         expect(target("html")).to_have_attribute("data-mode", "dark")
         expect(target("[data-token=accent]")).to_contain_text("#FFA5B2")
         expect(handle("notes")).to_have_value("多行\nLuau")
         expect(handle("join")).to_contain_text("1")
         page.click("[data-token=accent]")
-        page.wait_for_function("window.testCopy==='#FFA5B2'")
+        assert page.evaluate("window.testCopy") == "#FFA5B2"
         target("#query").fill("未收录的控件")
         expect(target("#empty")).to_be_visible()
         page.click("#clear")
@@ -232,7 +257,7 @@ def verify(engine, page_url, recipes, downloads):
             page.click("#next")
         assert not copied
         page.click("#copy")
-        page.wait_for_function("window.testCopy===document.querySelector('#snippet').textContent")
+        assert page.evaluate("window.testCopy") == target("#snippet").text_content()
 
         def get(selector, filename):
             with page.expect_download(timeout=10000) as event:
@@ -253,7 +278,7 @@ def verify(engine, page_url, recipes, downloads):
             expect(target("#" + mode)).to_have_attribute("aria-pressed", "true")
             assert target("#install-commands").text_content() == command
             page.click("#install-copy")
-            page.wait_for_function("x => window.testCopy === x", arg=command)
+            assert page.evaluate("window.testCopy") == command
         manual = get("#manual", "Prisme.md").decode()
         assert manual == handbook(recipes, "grenat", "dark")
         assert 0 < manual.index(online) < manual.index(offline)
@@ -268,7 +293,8 @@ def verify(engine, page_url, recipes, downloads):
         entry = get("#starter","first.luau")
         assert entry.decode() == prelude % ("grenat","dark") + recipes["Stepper"] + epilogue
         assert not errors, errors
-        print(f"{engine.name} passed offline: 9 widths, incremental updates, mobile navigation, Git + release + offline install, {len(recipes)} sources, 5 downloads")
+        mode = "offline" if local else "served"
+        print(f"{engine.name} passed {mode}: 9 widths, incremental updates, mobile navigation, Git + release + offline install, {len(recipes)} sources, 5 downloads")
         if engine.name != "firefox":
             touch_test(browser, page_url, engine.name)
     finally:
@@ -278,9 +304,12 @@ def verify(engine, page_url, recipes, downloads):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("page", type=Path, nargs="?", default=ROOT / "dist/prisme/Prisme.html")
+    parser.add_argument("--site-url", help="test a running site instead of a local HTML file")
     parser.add_argument("--browser", choices=["chromium","firefox","webkit"], action="append")
     args = parser.parse_args()
+    if args.site_url and not args.site_url.startswith(("http://", "https://")):
+        parser.error("Expected an HTTP(S) site URL")
     examples = generate(False)
     with TemporaryDirectory(prefix="prisme-downloads-") as temp, sync_playwright() as browsers:
         for browser in args.browser or ["chromium"]:
-            verify(getattr(browsers, browser), args.page.resolve().as_uri(), examples, Path(temp))
+            verify(getattr(browsers, browser), args.site_url or args.page.resolve().as_uri(), examples, Path(temp))

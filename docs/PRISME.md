@@ -61,8 +61,11 @@ python3 scripts/check_prisme.py --types --ecosystem --inspect-cli "$LOUVRE_INSPE
 
 ```sh
 python3 scripts/build_prisme_reference.py -o target/Prisme.html
+python3 scripts/build_prisme_reference.py --site target/prisme-site
 python3 scripts/package_prisme.py --book
 ```
+
+第二条命令生成适合 HTTP 静态托管的独立目录，图片、组件包和运行时分开缓存。可以用 `python3 -m http.server --bind 127.0.0.1 --directory target/prisme-site` 在本机验证。要直接用文件管理器打开图录，请使用第一条命令生成的单文件版。
 
 打包脚本默认输出到 `dist/prisme`，已有同名文件时可用 `-o` 指向新目录。输出包括桌面应用、组件包、源码套件、`Prisme.html` 和 `Prisme.md`。macOS 构建将本机应用作临时签名，并检查内嵌入口。该签名仅适合本地验证，不包含 Developer ID 或公证。
 
@@ -76,7 +79,7 @@ python3 -m playwright install chromium webkit firefox
 python3 scripts/check_prisme_reference.py --browser chromium --browser webkit --browser firefox
 ```
 
-网页测试阻断外部网络请求，覆盖 320 至 1440 像素的 9 种宽度、编辑与导航、主题保持、三种安装命令、60 个源码面板和 5 项下载。复制测试通过模拟剪贴板核对文本。组件源代码、主题和离线包会再与仓库文件逐项比对。
+单文件测试阻断外部网络请求。使用 `--site-url http://127.0.0.1:8000/` 也能检查托管版本，此时只允许加载站点目录内的资源，并检查未选中的主题图片是否延迟下载。两种测试都覆盖 320 至 1440 像素的 9 种宽度、编辑与导航、主题保持、三种安装命令、60 个源码面板和 5 项下载。复制测试通过模拟剪贴板核对文本。组件源代码、主题和离线包会再与仓库文件逐项比对。
 
 ## iOS 验证边界
 
