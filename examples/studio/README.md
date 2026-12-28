@@ -4,15 +4,19 @@
 
 ![展签工作台原生窗口](../../docs/prisme/studio.png)
 
+[直接试用 Web 版](https://linghechen.github.io/louvre-prisme/Studio.html) · [回到组件图录](https://linghechen.github.io/louvre-prisme/#guide)
+
 ## 运行
 
-从仓库根目录启动，使用 [Louvre CLI 0.6.0](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.6.0)。首次同步从 GitHub 获取固定提交，之后可离线使用。同一份源码会在支持 `ui.rows` 的新版宿主里启用原生表格，在 0.6.0 里显示分页列表。
+从仓库根目录启动，使用 [Louvre CLI 0.6.0](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.6.0)。首次同步从 GitHub 获取固定提交，之后可离线使用。两个平台共用 `src/main.luau`、模型、生命周期与 `ui.rows` 数据页。桌面使用 GPUI 表格，Web 渲染当前可视行。
 
 ```sh
 louvre sync examples/studio --locked
 louvre check examples/studio
 louvre run examples/studio
 ```
+
+用 `louvre dev examples/studio --web` 在浏览器中预览。运行 `louvre build examples/studio --web --single-file -o Studio.html` 生成离线应用。窗口宽度变化时会调整列宽，并保留当前行。
 
 关闭窗口后可使用 `louvre sync examples/studio --locked --offline` 检查本地缓存，或运行 `louvre build examples/studio` 打包桌面应用。运行时无需联网、原生扩展和文件权限。
 

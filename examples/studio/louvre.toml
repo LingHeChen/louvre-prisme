@@ -16,3 +16,8 @@ history = { version = "^0.1.0", github = "LingHeChen/louvre-packages", mode = "s
 icons = { version = "^0.1.0", github = "LingHeChen/louvre-packages", mode = "source", rev = "4cc837a5257cad17c3cfd3c53895798401415b6a", subdir = "packages/icons" }
 kit = { version = "^0.1.0", github = "LingHeChen/louvre-packages", mode = "source", rev = "4cc837a5257cad17c3cfd3c53895798401415b6a", subdir = "packages/kit" }
 query = { version = "^0.1.0", github = "LingHeChen/louvre-packages", mode = "source", rev = "4cc837a5257cad17c3cfd3c53895798401415b6a", subdir = "packages/query" }
+
+[web]
+lang = "zh-CN"
+title = "Prisme Studio · 展签工作台"
+description = "在一份 Luau 界面中浏览展厅、编辑作品、撤销修改、查看访客统计。"

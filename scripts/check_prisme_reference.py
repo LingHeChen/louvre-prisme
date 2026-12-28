@@ -228,6 +228,85 @@ def touch_test(browser, url, engine):
     print(f"{engine} passed touch input, short viewport, 44-point targets and auto layout")
 
 
+def replay_steps(page, sequence, errors, *, gallery=False):
+    def control(name):
+        return page.locator(f'[data-control="{name}"]')
+
+    for number, step in enumerate(sequence, 1):
+        op, name = step["op"], step["id"]
+        node = control("book.theme" if gallery and name == "theme" else name)
+        try:
+            if op == "expect":
+                expect(node).to_have_count(1 if step.get("present", True) else 0)
+                if "disabled" in step:
+                    if step["disabled"]:
+                        expect(node).to_be_disabled()
+                    else:
+                        expect(node).to_be_enabled()
+                if "checked" in step:
+                    key = "aria-checked" if node.get_attribute("aria-checked") is not None else "aria-pressed"
+                    expect(node).to_have_attribute(key, str(step["checked"]).lower())
+                if "text" in step:
+                    expect(node).to_have_text(step["text"])
+                if "value" in step:
+                    expect(node).to_have_value(str(step["value"]))
+            elif op == "row":
+                row = node.locator(f'[role="row"][aria-rowindex="{step["index"] + 1}"]')
+                expect(row.locator('[role="gridcell"]').first).to_have_text(step["key"])
+                row.click()
+                expect(row).to_have_attribute("aria-selected", "true")
+            elif op == "press" and gallery and name.startswith("entry."):
+                expect(control("demo." + name[6:])).to_be_visible()
+            elif op == "press":
+                node.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+                if node.is_disabled():
+                    node.evaluate("el=>el.click()")  # DOM must ignore presses on a disabled control.
+                else:
+                    node.click()
+            elif op == "input":
+                node.fill(step["text"])
+            elif op == "value":
+                node.fill(str(step["value"]))
+            elif op == "submit":
+                node.press("Enter")
+            else:
+                raise AssertionError(step)
+        except Exception as exc:
+            raise AssertionError((number, step, page.locator("#louvre-error").all_text_contents(), errors)) from exc
+
+
+def replay_demos(browser, url):
+    """Use the native Pocket and Studio test cases directly, including table row keys."""
+    for name, test, width in (("Pocket", "tour", 390), ("Studio", "flow", 1190)):
+        target = url.rsplit("/", 1)[0] + "/" + name + ".html"
+        local = target.startswith("file:")
+        page = browser.new_page(reduced_motion="reduce", viewport={"width": width, "height": 790},
+                                offline=local and browser.browser_type.name != "webkit")
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        requests = limit_requests(page, target, errors)
+        page.set_default_timeout(8000)
+        page.goto(target, wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_selector("#louvre[aria-busy=false] [data-control]", timeout=60000)
+        expect(page.locator("html")).to_have_attribute("lang", "zh-CN")
+        sequence = json.loads((ROOT / "examples" / name.lower() / "tests" / (test + ".json")).read_text(encoding="utf-8"))
+        replay_steps(page, sequence, errors)
+        for size in (320, 390, 750, 1080, 1366):
+            page.set_viewport_size({"width": size, "height": 724})
+            if name == "Pocket":
+                target_id = "rail.rooms" if size >= 600 else "tab.rooms"
+                expect(page.locator(f'[data-control="pocket.{target_id}"]')).to_be_visible()
+            else:
+                expect(page.locator('[data-control="art.title"]')).to_have_text("玻璃花园")
+                # Web resize must update the same table without losing its selection.
+                expect(page.locator('[role="row"][aria-selected="true"]')).to_contain_text("A05")
+            until(page, "document.documentElement.scrollWidth <= innerWidth")
+        expect(page.locator("#louvre-error")).to_have_count(0)
+        assert not errors and len(requests) <= (0 if local else 1), (errors, requests)
+        print(f"{browser.browser_type.name} replayed {len(sequence)} {name} steps and 5 sizes")
+        page.close()
+
+
 def replay_components(browser, url):
     """Drive the Web widgets with the same operations and assertions as the native gallery."""
     page = browser.new_page(reduced_motion="reduce", viewport={"width": 1350, "height": 900})
@@ -257,42 +336,7 @@ def replay_components(browser, url):
     sequence += basic[index("join"):next(i for i, item in enumerate(basic) if item["op"] == "shortcut")]
     sequence += events("extended")[1:]  # already on the collection page
 
-    for number, step in enumerate(sequence, 1):
-        op, name = step["op"], step["id"]
-        node = control("book.theme" if name == "theme" else name)
-        try:
-            if op == "expect":
-                expect(node).to_have_count(1 if step.get("present", True) else 0)
-                if "disabled" in step:
-                    if step["disabled"]:
-                        expect(node).to_be_disabled()
-                    else:
-                        expect(node).to_be_enabled()
-                if "checked" in step:
-                    key = "aria-checked" if node.get_attribute("aria-checked") is not None else "aria-pressed"
-                    expect(node).to_have_attribute(key, str(step["checked"]).lower())
-                if "text" in step:
-                    expect(node).to_have_text(step["text"])
-                if "value" in step:
-                    expect(node).to_have_value(str(step["value"]))
-            elif op == "press" and name.startswith("entry."):
-                expect(control("demo." + name[6:])).to_be_visible()
-            elif op == "press":
-                node.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
-                if node.is_disabled():
-                    node.evaluate("el=>el.click()")  # DOM must ignore presses on a disabled control.
-                else:
-                    node.click()
-            elif op == "input":
-                node.fill(step["text"])
-            elif op == "value":
-                node.fill(str(step["value"]))
-            elif op == "submit":
-                node.press("Enter")
-            else:
-                raise AssertionError(step)
-        except Exception as exc:
-            raise AssertionError((number, step, page.locator("#louvre-error").all_text_contents(), errors)) from exc
+    replay_steps(page, sequence, errors, gallery=True)
     assert not errors, errors
     expect(page.locator("html")).to_have_attribute("data-mode", "dark")
     expect(page.locator("#louvre-error")).to_have_count(0)
@@ -328,7 +372,7 @@ def verify_exports(browser, cli, downloads, entries):
         print(f"{browser.browser_type.name} ran {len(entries)} single-file exports using the downloaded package")
 
 
-def verify(engine, page_url, recipes, downloads, cli=None):
+def verify(engine, page_url, recipes, downloads, cli=None, demos=False):
     env = os.environ.copy()
     if engine.name == "firefox" and sys.platform == "darwin":
         # Keep profile discovery inside the test directories, even on Macs
@@ -598,6 +642,8 @@ def verify(engine, page_url, recipes, downloads, cli=None):
                            for body in recipes.values()]
         entry = get("[data-control=\"book.starter\"]","first.luau")
         assert entry.decode() == prelude % ("grenat","dark") + recipes["Stepper"] + epilogue
+        expect(handle("pocket.open")).to_have_attribute("href", "https://linghechen.github.io/louvre-prisme/Pocket.html")
+        expect(handle("studio.open")).to_have_attribute("href", "https://linghechen.github.io/louvre-prisme/Studio.html")
         expect(handle("book.source")).to_have_attribute("href", re.compile(r"/tree/main/examples/prisme/src/web$"))
         expect(handle("book.cli")).to_have_attribute("href", "https://github.com/LingHeChen/louvre-ui/releases/tag/v0.6.0")
         expect(handle("book.web")).to_have_attribute("href", "https://linghechen.github.io/louvre-ui/docs/reference/web/")
@@ -616,6 +662,8 @@ def verify(engine, page_url, recipes, downloads, cli=None):
         if engine.name != "firefox":
             touch_test(browser, page_url, engine.name)
         replay_components(browser, page_url)
+        if demos:
+            replay_demos(browser, page_url)
         if cli:
             entries = dict(zip(recipes, scripts))
             entries["Pocket"] = themed
@@ -629,6 +677,7 @@ if __name__ == "__main__":
     parser.add_argument("page", type=Path, nargs="?", default=ROOT / "dist/prisme/Prisme.html")
     parser.add_argument("--site-url", help="test a running site instead of a local HTML file")
     parser.add_argument("--browser", choices=["chromium","firefox","webkit"], action="append")
+    parser.add_argument("--verify-demos", action="store_true", help="also replay sibling Pocket.html and Studio.html")
     parser.add_argument("--verify-exports", metavar="CLI", help="rebuild and run all entries from the downloaded handbook and package")
     args = parser.parse_args()
     cli = shutil.which(args.verify_exports) if args.verify_exports else None
@@ -639,4 +688,4 @@ if __name__ == "__main__":
     examples = generate(False)
     with TemporaryDirectory(prefix="prisme-downloads-") as temp, sync_playwright() as browsers:
         for browser in args.browser or ["chromium"]:
-            verify(getattr(browsers, browser), args.site_url or args.page.resolve().as_uri(), examples, Path(temp), Path(cli).resolve() if cli else None)
+            verify(getattr(browsers, browser), args.site_url or args.page.resolve().as_uri(), examples, Path(temp), Path(cli).resolve() if cli else None, args.verify_demos)

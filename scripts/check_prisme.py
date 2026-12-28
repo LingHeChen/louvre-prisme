@@ -120,7 +120,7 @@ def generate(write):
 def web_resources(write):
     """Keep the gallery self-contained for louvre build, even in a source kit."""
     pocket = (ROOT / "examples/pocket/src/main.luau").read_text(encoding="utf-8")
-    body, sep, _ = pocket.partition("-- Desktop host")
+    body, sep, _ = pocket.partition("-- Standalone host")
     if not sep or "]==]" in pocket:
         raise ValueError("Check the Pocket module boundary")
     lock = (APP / "louvre.lock").read_text(encoding="utf-8")
@@ -215,6 +215,8 @@ def verify(cli, inspect_cli, examples, types, require_replay, work, ecosystem, g
             louvre("sync", where, "--locked")
         louvre("sync", where, "--locked", "--offline")
         print(f"{demo.title()}:", check(where).strip())
+        print("Web:", louvre("check", where, "--web", *(["--types"] if types else [])).strip())
+        louvre("build", where, "--web", "--single-file", "-o", work / f"{demo.title()}.html")
         if can_replay:
             replay(where, where / "tests" / (flow + ".json"))
     if types:

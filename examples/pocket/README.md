@@ -1,11 +1,13 @@
 # Prisme Pocket · 移动导览
 
-从[在线预览](https://linghechen.github.io/louvre-prisme/#mobile)或桌面窗口打开导览。示例只依赖 `prisme`，从仓库根目录运行以下命令。
+可以从[图录里的预览](https://linghechen.github.io/louvre-prisme/#mobile)或[独立 Web 应用](https://linghechen.github.io/louvre-prisme/Pocket.html)打开导览。示例只依赖 `prisme`，从仓库根目录运行以下命令。
 
 ```sh
 louvre sync examples/pocket --locked --offline
 louvre run examples/pocket
 ```
+
+在终端执行 `louvre dev examples/pocket --web` 可启动 Web 预览，执行 `louvre build examples/pocket --web --single-file -o Pocket.html` 可导出离线应用。Web 和桌面使用同一个入口，浏览器的窗口事件还会提供四边安全区。
 
 先在展厅选择「石与风」，加入收藏，返回并打开收藏页。将窗口拖到 600 点以上，左侧会显示目录和导航，右侧显示作品。选择「行程」，调整时间后再缩窄窗口，底栏、当前页、收藏和时间应保持同步。所有内容保存在当前会话内。
 

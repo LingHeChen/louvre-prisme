@@ -6,6 +6,7 @@ local M=require("../studio")
 local B=require("./model")
 local W=require("./layout")
 local R=require("./resources")
+local site="https://linghechen.github.io/louvre-prisme/"
 
 -- The lens changes size while the actual Pocket controller remains mounted.
 local lens=ui.computed(function()
@@ -48,7 +49,9 @@ local function mobile():ui.Node
             device("phone","单页",not box.wide),device("tablet","双栏",box.wide),
             M.h(6),W.text(tostring(box.width).." × "..box.height,12,520,"$muted",
                 {tag="output",style={font_family=W.mono}})},
-        W.link("book.pocket","下载完整 Luau 示例","download",B.pocket),
+        ui.Row{gap=if w<520 then 5 else 20,style={wrap=true},
+            W.link("pocket.open","单独打开导览","upRight",nil,{href=site.."Pocket.html",newTab=true}),
+            W.link("book.pocket","下载 Luau 示例","download",B.pocket)},
         W.text(if box.fits then "这里运行的就是 Pocket 的 Luau 视图。"
             else "双栏需要至少 600 像素的预览宽度。可横置设备或放大窗口。",13,430,"$muted",
             {tag="p",style={line_height=1.65}})}
@@ -148,7 +151,9 @@ local function studio(w:number):ui.Node
             W.note("试试从目录树切换展厅，选中作品、修改展签，再撤销编辑。工作台用 9 个基础包串起选中状态、表单校验、查询和图表。"),
             W.text("在仓库根目录运行以下命令，首次同步需要联网。",13,450,"$muted"),
             W.code("studio.commands","louvre sync examples/studio --locked\nlouvre run examples/studio"),
-            W.link("studio.link","查看工作台源码和接入说明","upRight",nil,{href=repo.."/tree/v"..R.version.."/examples/studio",newTab=true})},
+            ui.Row{gap=if small then 8 else 20,style={width=width,wrap=true},
+                W.link("studio.open","试用展签工作台","upRight",nil,{href=site.."Studio.html",newTab=true}),
+                W.link("studio.link","源码与接入说明","code",nil,{href=repo.."/tree/main/examples/studio",newTab=true})}},
         ui.Image{label="Prisme Studio 原生窗口，包含展厅目录、作品清单和展签编辑器",src="public/studio.png",
             web={loading="lazy"},style={width=art,height=math.ceil(art*1436/2240),border_radius=10}}}
 end

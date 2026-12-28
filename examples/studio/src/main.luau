@@ -11,7 +11,11 @@ local m = require("./model")
 
 local width=ui.state(1072)
 window.on("resize",function(size)
-    if size.width>0 then width:set(math.clamp(math.floor(size.width)-48,300,1260)) end
+    if size.width>0 then
+        local safe=size.safeArea or {}
+        local margin=math.max(24,(safe.left or 0)+12,(safe.right or 0)+12)
+        width:set(math.clamp(math.floor(size.width)-2*margin,300,1260))
+    end
 end)
 local function theme()
     P.theme{mode=if m.session.dark:get() then "dark" else "light"}
@@ -111,5 +115,6 @@ end
 return ui.app{title="Prisme Studio",width=1120,height=690,
     root=ui.component{key="studio",onMount=m.start,onUnmount=m.close,render=function()
         return ui.Scroll{style={background="$background",grow=true,auto_width=false,align_items="center"},
+            web={role="main",style={padding_top="env(safe-area-inset-top)",padding_bottom="env(safe-area-inset-bottom)"}},
             P.Adaptive{width=width,regularAt=930,expandedAt=1300,compact=content,regular=content}}
     end}}

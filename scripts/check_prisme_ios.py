@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the HTML book inside iOS Simulator's WKWebView, not an IPA or a native GPUI host."""
+"""Verify the HTML book or standalone Pocket in iOS Simulator’s WKWebView."""
 import argparse
 import json
 from pathlib import Path
@@ -44,7 +44,7 @@ def build(folder, html):
     return bundle
 
 
-def exercise(model, runtime, bundle, out):
+def exercise(model, runtime, bundle, out, pocket):
     # Never boot, install into, orient or erase an existing personal simulator.
     udid = sim("create", "Ephemeral Prisme check", "com.apple.CoreSimulator.SimDeviceType." + model, runtime)
     try:
@@ -52,7 +52,7 @@ def exercise(model, runtime, bundle, out):
         sim("bootstatus", udid, "-b")
         sim("install", udid, bundle)
         data = Path(sim("get_app_container", udid, IDENTIFIER, "data")) / "Documents"
-        sim("launch", udid, IDENTIFIER)
+        sim("launch", udid, IDENTIFIER, "pocket" if pocket else "book")
         phases = ["portrait", "column" if model.startswith("iPad") else "landscape", "restored"]
         until = time.monotonic() + 150
         while time.monotonic() < until:
@@ -80,6 +80,7 @@ def exercise(model, runtime, bundle, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("book", type=Path, nargs="?", default=ROOT / "dist/prisme/Prisme.html")
+    parser.add_argument("--pocket", action="store_true", help="test the standalone Pocket HTML instead of the gallery")
     parser.add_argument("--model", action="append", help="simctl device type suffix, repeatable")
     parser.add_argument("--output", type=Path, default=ROOT / "target/ios-prisme")
     args = parser.parse_args()
@@ -92,7 +93,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="prisme-ios-") as scratch:
         bundle = build(Path(scratch), args.book)
         for model in args.model or ["iPhone-17", "iPad-mini-A17-Pro"]:
-            exercise(model, runtime, bundle, args.output)
+            exercise(model, runtime, bundle, args.output, args.pocket)
 
 
 if __name__ == "__main__":

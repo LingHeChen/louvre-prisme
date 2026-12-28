@@ -80,14 +80,19 @@ louvre build examples/prisme --web --single-file -o dist/Prisme.html
 | [Pocket 移动导览](examples/pocket) | `louvre sync examples/pocket --locked --offline` | `louvre run examples/pocket` |
 | [Studio 展签工作台](examples/studio) | `louvre sync examples/studio --locked` | `louvre run examples/studio` |
 
-**Pocket** 让目录、收藏和预约时间在单页与双栏之间共享状态。试试改变窗口大小，或在[在线图录](https://linghechen.github.io/louvre-prisme/#mobile)中切换视图。布局按可用空间计算，安全区由宿主传入。当前 Louvre CLI 支持桌面与 Web 打包。iPhone 和 iPad 的验证针对模拟器中的 WebKit 预览，尚无原生 GPUI iOS 应用或 IPA。
+[**Pocket**](https://linghechen.github.io/louvre-prisme/Pocket.html) 让目录、收藏和预约时间在单页与双栏之间共享状态。试试改变窗口大小，或在[在线图录](https://linghechen.github.io/louvre-prisme/#mobile)中切换视图。布局按可用空间计算，安全区由宿主传入。当前 Louvre CLI 支持桌面与 Web 打包。iPhone 和 iPad 的验证针对模拟器中的 WebKit 预览，尚无原生 GPUI iOS 应用或 IPA。
 
 <p>
   <img src="docs/prisme/pocket.png" width="28%" alt="窄屏的展厅列表和底部导航">
   <img src="docs/prisme/pocket-wide.png" width="66%" alt="宽屏的侧栏、展品目录和详情">
 </p>
 
-**Studio** 用 [louvre-packages](https://github.com/LingHeChen/louvre-packages) 的 9 个基础包接通目录树、表格、表单校验、历史记录、查询和图表。首次同步需要网络。示例数据保存在内存中，Prisme 本身不依赖这些包。
+[**Studio**](https://linghechen.github.io/louvre-prisme/Studio.html) 用 [louvre-packages](https://github.com/LingHeChen/louvre-packages) 的 9 个基础包接通目录树、表格、表单校验、历史记录、查询和图表。首次同步需要网络。示例数据保存在内存中，Prisme 本身不依赖这些包。两个示例都可以在桌面命令末尾加 `--web` 直接预览，或用下面的命令导出独立网页。
+
+```sh
+louvre build examples/pocket --web --single-file -o dist/Pocket.html
+louvre build examples/studio --web --single-file -o dist/Studio.html
+```
 
 [![Studio 中的目录树、数据表和展签编辑表单](docs/prisme/studio.png)](examples/studio)
 

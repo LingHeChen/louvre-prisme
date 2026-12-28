@@ -2,7 +2,7 @@
 local ui = require("ui")
 local P = require("prisme")
 
--- The gallery embeds this exact view. Only the desktop entry below imports window.
+-- The gallery embeds this exact view. Only the standalone entry below imports window.
 local function pocket(width:ui.State<number>,height:ui.State<number>,insets:P.Insets?):ui.Node
     local page=ui.state("rooms")
     local selected=ui.state(1)
@@ -142,15 +142,23 @@ local function pocket(width:ui.State<number>,height:ui.State<number>,insets:P.In
     return P.SafeArea{width=width,height=height,grow=true,insets=insets,background="$surface",render=render}
 end
 
--- Desktop host
+-- Standalone host
 local window = require("window")
 local width,height = ui.state(390),ui.state(640)
+local top,right,bottom,left=ui.state(0),ui.state(0),ui.state(0),ui.state(0)
+local safe:P.Insets={top=top,right=right,bottom=bottom,left=left}
 window.on("resize",function(info)
     if info.width>0 and info.height>0 then
         width:set(math.clamp(math.floor(info.width),248,940))
         height:set(math.max(math.floor(info.height),168))
+        -- Resize reports CSS safe-area insets on Web and content bounds on desktop.
+        local edges=info.safeArea or {}
+        top:set(edges.top or 0)
+        right:set(edges.right or 0)
+        bottom:set(edges.bottom or 0)
+        left:set(edges.left or 0)
     end
 end)
 P.theme()
 return ui.app{title="Prisme Pocket",width=390,height=640,
-    root=ui.Column{style={grow=true,align_items="center"},pocket(width,height)}}
+    root=ui.Column{web={tag="main"},style={grow=true,align_items="center"},pocket(width,height,safe)}}

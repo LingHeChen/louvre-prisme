@@ -7,3 +7,8 @@ identifier = "org.louvre-ui.prisme.pocket"
 
 [dependencies]
 prisme = { path = "../../packages/prisme" }
+
+[web]
+lang = "zh-CN"
+title = "Prisme Pocket · 参观导览"
+description = "切换展厅、收藏作品和调整参观时间，自动适应单页与双栏。"

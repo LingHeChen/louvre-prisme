@@ -105,7 +105,25 @@ louvre build examples/prisme --web --single-file -o target/Prisme.html
 
 在 `examples/prisme` 目录中，`louvre run preview` 启动开发服务器，`louvre run web` 和 `louvre run book` 分别更新项目自己的 `dist/web/` 和 `dist/web.html`。`public/` 内的下载文件和展示图片在 `louvre.toml` 中逐项声明。
 
-本站还将同一次构建的 [单文件图录](https://linghechen.github.io/louvre-prisme/Prisme.html) 放在发布目录的入口旁。更新站点时，先生成两个产物，再将 `target/Prisme.html` 和 `target/prisme-site/` 内的全部文件一同复制到托管目录。框架官网提供了直接下载链接。
+本站还提供三个可离线运行的页面，包括[单文件图录](https://linghechen.github.io/louvre-prisme/Prisme.html)、[Pocket 参观导览](https://linghechen.github.io/louvre-prisme/Pocket.html)和 [Studio 展签工作台](https://linghechen.github.io/louvre-prisme/Studio.html)。后两个项目直接复用各自的桌面入口。Studio 首次同步会从 GitHub 读取锁定的九个依赖，图录本身仍可独立离线构建。
+
+```sh
+louvre sync examples/pocket --locked --offline
+louvre sync examples/studio --locked
+louvre build examples/pocket --web --single-file -o target/Pocket.html
+louvre build examples/studio --web --single-file -o target/Studio.html
+```
+
+更新站点时，将这三个 HTML 和 `target/prisme-site/` 内的全部文件复制到托管目录。将自定义文件放在构建输出目录之外，便于下次使用 `--force`。
+
+维护者可用一条命令调用相同的 CLI，生成包含完整图录和三个独立 HTML 的发布目录。指定一个新目录，构建失败时不会替换正在使用的站点。Studio 已同步过时可加 `--offline`。
+
+```sh
+python3 -B scripts/build_prisme_reference.py --bundle target/prisme-release
+python3 -m http.server 8000 --bind 127.0.0.1 --directory target/prisme-release
+```
+
+打开 [本地图录](http://127.0.0.1:8000/)，也可以直接打开目录里的 `Pocket.html` 和 `Studio.html`。图录中的外部示例链接始终指向官方站点。部署时保留历史版本的 `.lvpk` 下载文件。
 
 预编译 CLI 自带 Web 渲染器，构建无需下载外部运行时。源码包中已包含需要的示例文本和图片。维护者修改组件示例、Pocket、介绍或文档后，执行 `python3 scripts/check_prisme.py --write` 同步源码片段和可下载资料，提交生成结果。`scripts/build_prisme_reference.py` 是原命令的兼容入口，直接调用上述 CLI。
 
@@ -119,18 +137,21 @@ python3 -m playwright install chromium webkit firefox
 python3 scripts/check_prisme_reference.py target/Prisme.html --browser chromium --browser webkit --browser firefox --verify-exports louvre
 ```
 
+加上 `--verify-demos` 还会打开与 `Prisme.html` 同目录的 `Pocket.html` 和 `Studio.html`，复用原生用例的 22 和 36 步操作与断言，并检查五个不同的视口宽度。
+
 单文件测试阻断外部网络请求。使用 `--site-url http://127.0.0.1:8000/` 也能检查托管版本，此时只允许加载站点目录内的资源，并检查未选中的主题图片是否延迟下载。两种测试都覆盖 320 至 1512 像素的 16 种宽度、搜索框焦点与清空、键盘导航、组件直达链接、主题保持、三种安装命令、60 个源码面板和 5 项下载。浏览器还会复用桌面端 `controls.json` 和 `extended.json` 的组件测试。将展厅的「打开示例」操作映射为定位卡片，复查 225 步交互与断言，覆盖日期边界、表单校验、命令选择和主题切换。Chromium 另外通过浏览器的 IME 接口验证组合输入与提交。复制测试通过模拟剪贴板核对文本。组件源代码、主题和离线包会再与仓库文件逐项比对。加上 `--verify-exports louvre` 会在临时项目中安装实际下载的离线包，把下载手册中的 60 段脚本和 Pocket 分别构建成 HTML，再用选定的浏览器逐个打开。
 
 ## iOS 验证边界
 
-macOS 上安装 Xcode 和相应的 iOS Simulator 运行时后，可用以下脚本验证 **WebKit 图录**。脚本仅为本次测试创建临时设备，结束后删除。通过重复 `--model` 可以指定本地可用的模拟器机型。
+macOS 上安装 Xcode 和相应的 iOS Simulator 运行时后，可用以下脚本验证 WebKit 图录与独立导览。脚本仅为本次测试创建临时设备，结束后删除。通过重复 `--model` 可以指定本地可用的模拟器机型。
 
 ```sh
 python3 scripts/check_prisme_ios.py dist/prisme/Prisme.html
+python3 scripts/check_prisme_ios.py target/Pocket.html --pocket --output target/ios-pocket
 # 额外比较小屏与大屏 iPhone
 python3 scripts/check_prisme_ios.py dist/prisme/Prisme.html --model iPhone-SE-3rd-generation --model iPhone-17-Pro-Max
 ```
 
-iPhone 17 覆盖竖屏、横屏和恢复，iPad mini 覆盖宽栏、390 点窄栏和恢复。测试在 WKWebView 中触发页面交互，检查搜索框聚焦与清除，以及布局切换前后的收藏、时间和主题，记录安全区、按钮目标和截图。iPad 的窄栏由宿主缩小网页容器模拟。输出位于 `target/ios-prisme`。用 main 分支的脚本检查已发布的 HTML 时，截图前还会等到页面在吸顶栏下方连续稳定，避免冷启动的异步滚动影响截图。
+iPhone 17 覆盖竖屏、横屏和恢复，iPad mini 覆盖宽栏、390 点窄栏和恢复。测试在 WKWebView 中触发页面交互，检查搜索框聚焦与清除，以及布局切换前后的收藏、时间和主题，记录安全区、按钮目标和截图。iPad 的窄栏由宿主缩小网页容器模拟。图录截图输出至 `target/ios-prisme`。`--pocket` 直接打开独立导览，复查切换布局时的收藏和预约时间，检查顶部导航、底部标签和分栏与系统安全区的距离。
 
 当前范围包含安全区处理、最低 44 点的移动导览按钮、短屏滚动和明暗主题。Louvre UI 0.6.0 尚无原生 iOS 宿主或 IPA 构建目标。系统动态字体、VoiceOver、手势返回、系统弹层和真机触控仍待验证。
