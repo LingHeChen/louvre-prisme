@@ -29,7 +29,7 @@ try {
   if (phase==='column') await until(()=>innerWidth===390,'Narrow column not applied');
   if (phase==='restored' && screen.width>=700) await until(()=>innerWidth>390,'Width not restored');
   const inset=edge=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lv-inset-'+edge))||0;
-  const lens=one(standalone?'main':'#lv-lens');
+  const preview=()=>one(standalone?'main':'#lv-lens');
   const wide=standalone ? Math.min(940,innerWidth)-inset('left')-inset('right')>=600 : id('mobile.plate').clientWidth>=636;
   if (!standalone) {
     await until(()=>id(wide?'device.tablet':'device.phone').getAttribute('aria-pressed')==='true','Layout did not follow its container');
@@ -61,7 +61,7 @@ try {
       search.blur();
     }
     await tap('pocket.room.2');
-    await until(()=>id('pocket.save') && lens.textContent.includes('石与风'),'Opening room');
+    await until(()=>id('pocket.save') && preview().textContent.includes('石与风'),'Opening room');
     await tap('pocket.save');
     await until(()=>id('pocket.save')?.textContent.includes('取消收藏'),'Saving room');
     if (!wide) {
@@ -85,10 +85,10 @@ try {
       await tap('pocket.done');
       if (!standalone) id('book.theme').click();
     }
-    await until(()=>lens.textContent.includes('10:45') &&
+    await until(()=>preview().textContent.includes('10:45') &&
       (standalone || document.documentElement.dataset.mode==='dark'),'Lost settings');
   }
-  const scroll=lens.querySelector('[data-control^="pocket.scroll."]');
+  const scroll=preview().querySelector('[data-control^="pocket.scroll."]');
   if (scroll) scroll.scrollTop=0;
   let headerBottom=0;
   if (standalone) {
@@ -99,18 +99,31 @@ try {
         && end.bottom<=innerHeight-inset('bottom')+1 && end.bottom>innerHeight-inset('bottom')-35;
     },'Standalone navigation overlaps the safe area or does not fill the viewport');
   } else {
-    // On a cold simulator WebKit may deliver a pending scrollIntoView after a
-    // later relative scroll. Wait for the intended framing across several ticks.
-    let stable=0;
+    // Wait for a stable, unobscured preview. Prefer native centering on tall
+    // screens, where pending WebKit scroll offsets can lag layout changes.
+    let stable=0, lastTop=-1;
     await until(()=>{
-      const header=one('header').getBoundingClientRect();
+      const lens=preview();
       const box=lens.getBoundingClientRect();
-      const top=header.bottom+Math.max(5,(innerHeight-header.bottom-box.height)*0.43);
-      if (Math.abs(box.top-top)>2) {
+      const header=one('header').getBoundingClientRect();
+      // The sticky layer's rect can reflect the previous scroll offset for a
+      // few frames. Wait for compositing before deriving the next scroll.
+      if (Math.abs(header.top)>1) {
         stable=0;
-        window.scrollTo({top:window.scrollY+box.top-top,behavior:'instant'});
         return false;
       }
+      const bar=header.bottom;
+      if (box.top<bar || box.bottom>innerHeight || box.height<1) {
+        stable=0;
+        if ((innerHeight-box.height)/2>=bar+4) {
+          lens.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+        } else {
+          window.scrollTo({top:window.scrollY+box.top-bar-5,behavior:'instant'});
+        }
+        return false;
+      }
+      if (Math.abs(box.top-lastTop)>1) stable=0;
+      lastTop=box.top;
       return ++stable>=4;
     },'Preview did not settle below the sticky header');
     const header=one('header').getBoundingClientRect();
@@ -121,6 +134,7 @@ try {
     }
     headerBottom=header.bottom;
   }
+  const lens=preview();
   const rect=lens.getBoundingClientRect();
   assert(rect.top>=headerBottom-2 && rect.bottom<=innerHeight+1,'Vertical clipping '+JSON.stringify(rect));
   const hits=[...lens.querySelectorAll('button')].map(el=>el.getBoundingClientRect());
@@ -131,4 +145,7 @@ try {
   return JSON.stringify({width:innerWidth,height:innerHeight,body:document.documentElement.scrollWidth,
     preview:rect.width,layout:wide?'tablet':'phone',targets:hits.length,
     previewHeight:rect.height,top:headerBottom,safe:[inset("top"),inset("right"),inset("bottom"),inset("left")],theme:document.documentElement.dataset.mode});
-} catch(error) { return String(error); }
+} catch(error) {
+  return String(error)+' '+JSON.stringify({y:scrollY,h:innerHeight,bar:one('header')?.getBoundingClientRect(),
+    preview:one('#lv-lens')?.getBoundingClientRect()});
+}
