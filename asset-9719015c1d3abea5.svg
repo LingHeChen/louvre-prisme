@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Prisme</title>
+  <defs>
+    <linearGradient id="ultramarine" x1="0" x2="0.7" y1="0" y2="1">
+      <stop stop-color="#566bff"/><stop offset="0.52" stop-color="#273dec"/><stop offset="1" stop-color="#0a128b"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0.2" x2="0.9" y1="1" y2="0.2">
+      <stop stop-color="#becaff" stop-opacity=".15"/><stop offset="1" stop-color="#edf3ff" stop-opacity=".88"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" x2="1" y1="0" y2=".6">
+      <stop stop-color="white"/><stop offset=".6" stop-color="#f4f3ff"/><stop offset="1" stop-color="#a7baff"/>
+    </linearGradient>
+    <clipPath id="frame">
+      <path id="tile" d="M378 98H646Q806 98 867 162Q926 223 926 378V646Q926 800 867 862Q806 926 646 926H378Q219 926 157 862Q98 800 98 646V378Q98 223 157 162Q219 98 378 98Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1024" height="1024" fill="url(#ultramarine)"/>
+    <circle cx="655" cy="404" r="158" fill="#fff9ec"/>
+    <path fill="#0c148d" d="M202 733L491 237L932 572L954 963H458Z" opacity=".32"/>
+    <path d="M195 727L488 228L414 727Z" fill="url(#glass)"/>
+    <path d="M414 727L488 228L778 727Z" fill="#071272" opacity=".49"/>
+    <path fill="#506aff" opacity=".72" d="M393 726L672 253L930 726Z"/>
+    <path d="M393 726L672 253L583 726Z" fill="url(#glass)"/>
+    <path d="M488 228L778 727H195Z" fill="none" stroke="url(#edge)" stroke-width="32" stroke-linejoin="round"/>
+    <path d="M402 726L593 407M597 726L690 569" fill="none" stroke="#fdfbff" stroke-width="31" stroke-linejoin="round"/>
+    <path d="M489 230L412 726M402 727L676 254M678 256L605 728" fill="none" stroke="#d7dfff" stroke-width="4" opacity=".88"/>
+  </g>
+</svg>
