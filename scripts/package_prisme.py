@@ -50,7 +50,7 @@ def source_kit(output, archive, examples):
         "LICENSE", "README.md", "llms.txt", "docs/PRISME.md", "docs/COMPONENTS.md",
         "docs/prisme/gallery.png", "docs/prisme/studio.png", "docs/prisme/pocket.png", "docs/prisme/pocket-wide.png",
         "scripts/check_prisme.py", "scripts/check_prisme_ios.py", "scripts/check_prisme_reference.py",
-        "scripts/build_prisme_reference.py", "scripts/package_prisme.py", "scripts/prisme_runtime.py",
+        "scripts/build_prisme_reference.py", "scripts/package_prisme.py",
         "scripts/ios/BookProbe.swift", "scripts/ios/probe.js", "examples/prisme/Prisme.svg",
         "examples/studio/README.md", "examples/pocket/README.md",
     )]
@@ -59,8 +59,8 @@ def source_kit(output, archive, examples):
     for demo in ("prisme", "studio", "pocket"):
         folder = ROOT / "examples" / demo
         selected += [folder / "louvre.toml", folder / "louvre.lock"]
-        for pattern in ("src/*.luau", "tests/*.luau", "tests/*.json", "assets/*.png",
-                        "assets/*.svg", "reference/*.luau", "reference/*.html", "reference/*.css", "reference/*.js"):
+        for pattern in ("src/*.luau", "tests/*.luau", "tests/*.json", "assets/*.webp",
+                        "assets/*.svg", "src/web/*.luau", "public/*.png", "public/*.txt", "public/*.md"):
             selected += sorted(folder.glob(pattern))
     if len(set(selected)) != len(selected) or any(p.is_symlink() or not p.is_file() for p in selected):
         raise ValueError("Unexpected kit contents")

@@ -6,7 +6,7 @@
 
 ## 运行
 
-从仓库根目录启动，使用 [Louvre CLI 0.5.0](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.5.0)。首次同步从 GitHub 获取固定提交，之后可离线使用。同一份源码会在支持 `ui.rows` 的新版宿主里启用原生表格，在 0.5.0 里显示分页列表。
+从仓库根目录启动，使用 [Louvre CLI 0.6.0](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.6.0)。首次同步从 GitHub 获取固定提交，之后可离线使用。同一份源码会在支持 `ui.rows` 的新版宿主里启用原生表格，在 0.6.0 里显示分页列表。
 
 ```sh
 louvre sync examples/studio --locked

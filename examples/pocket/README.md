@@ -29,4 +29,4 @@ louvre run examples/pocket
 
 - 桌面端可用 `louvre build examples/pocket` 打包。支持 `inspect --replay` 的 CLI 可回放 [tour.json](tests/tour.json)。
 - [模拟器脚本](../../scripts/check_prisme_ios.py)在 iPhone 17 做竖屏、横屏、恢复竖屏，在 iPad mini 做宽栏、390 点窄栏和恢复宽栏。iPad 的窄栏由测试宿主调整 WebView 宽度得到。
-- 脚本检查状态、页面溢出、触控尺寸、主题和导航，不代表已在真机上使用手指或 VoiceOver 测试。Louvre UI 0.5.0 没有提供原生 GPUI iOS 打包。系统动态字体、返回手势、原生弹层和真机辅助功能仍需在目标宿主上验证。
+- 脚本检查状态、页面溢出、触控尺寸、主题和导航，不代表已在真机上使用手指或 VoiceOver 测试。Louvre UI 0.6.0 没有提供原生 GPUI iOS 打包。系统动态字体、返回手势、原生弹层和真机辅助功能仍需在目标宿主上验证。

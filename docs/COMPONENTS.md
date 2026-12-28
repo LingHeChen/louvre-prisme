@@ -1,4 +1,4 @@
-# Prisme 0.2.1 · Louvre UI 0.5.0
+# Prisme 0.2.1 · Louvre UI 0.6.0
 
 用 Louvre CLI 从 GitHub 版本标签安装这套纯 Luau 组件。已有项目只需最后一行。
 
@@ -22,7 +22,7 @@ louvre add prisme --path ../prisme-0.2.1.lvpk
 
 - 每个交互控件使用稳定、唯一的 `id`。在渲染外创建 `ui.state` 并作为 `model` 传入，计算值用 `ui.binding`。在事件中写状态。
 - `P.theme` 启用主题，`P.palette` 只读查色。主色有 `outremer`、`grenat`、`malachite`，模式有 `light` 和 `dark`。
-- 自适应组件读取容器的逻辑宽度。扣除宿主提供的安全区后，默认在 600 和 960 处切换布局。移动预览使用同一份 Luau，当前 CLI 仅打包桌面应用。
+- 自适应组件读取容器的逻辑宽度。扣除宿主提供的安全区后，默认在 600 和 960 处切换布局。移动预览使用同一份 Luau，运行 `louvre build . --web` 导出静态站点。
 - 核心包无外部依赖。需要表单校验、数据表、查询或历史记录时，参考 [Studio](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/examples/studio) 的可选集成。
 - [完整类型](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/packages/prisme/types.luau) · [移动导览](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/examples/pocket/src/main.luau) · [使用约定](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/packages/prisme) · [MITNC-1.0](https://github.com/LingHeChen/louvre-prisme/tree/v0.2.1/LICENSE)
 

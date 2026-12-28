@@ -57,13 +57,18 @@ final class BookProbe: UIViewController, WKNavigationDelegate {
                                     encoding:.utf8)
                 // Focus the search synchronously from the host after the worker
                 // is ready. A delayed, scripted click can lose activation on iOS.
-                for _ in 0..<200 {
-                    let ready = try await web.evaluateJavaScript("!!document.querySelector('[data-handle=\"query.search-frame\"]')")
+                var expanded = false
+                for _ in 0..<400 {
+                    if !expanded {
+                        let opened = try await web.evaluateJavaScript("(() => { const button = document.querySelector('[data-control=\"book.expand\"]'); button?.click(); return !!button; })()")
+                        expanded = opened as? Bool == true
+                    }
+                    let ready = try await web.evaluateJavaScript("document.querySelectorAll('article').length === 60 && !!document.querySelector('[data-control=\"query.search-frame\"]')")
                     if ready as? Bool == true { break }
                     try await Task.sleep(nanoseconds:50_000_000)
                 }
                 web.becomeFirstResponder()
-                _ = try await web.evaluateJavaScript("document.querySelector('[data-handle=\"query.search-frame\"]').click()")
+                _ = try await web.evaluateJavaScript("document.querySelector('[data-control=\"query.search-frame\"]').click()")
                 // Windowed iPadOS can reject forced orientation updates. Exercise a
                 // narrow host column on iPad, and a real scene rotation on iPhone.
                 let pad = self.traitCollection.userInterfaceIdiom == .pad

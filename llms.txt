@@ -1,6 +1,6 @@
 # Prisme 0.2.1 for Louvre UI
 
-> 纯 Luau 组件库，使用 Louvre CLI 0.5.0。已有项目运行 `louvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --source`。脚本中用 `local P = require("prisme")` 和 `local ui = require("ui")`。不需要 Rust。
+> 纯 Luau 组件库，使用 Louvre CLI 0.6.0。已有项目运行 `louvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --source`。脚本中用 `local P = require("prisme")` 和 `local ui = require("ui")`。不需要 Rust。
 
 ## 首选资料
 
@@ -9,6 +9,13 @@
 - [完整参数类型](https://raw.githubusercontent.com/LingHeChen/louvre-prisme/v0.2.1/packages/prisme/types.luau)
 - [组件 API、主题和状态约定](https://raw.githubusercontent.com/LingHeChen/louvre-prisme/v0.2.1/packages/prisme/README.md)
 - [Louvre UI 框架文档](https://linghechen.github.io/louvre-ui/docs/ai/)
+
+## 浏览器和静态发布
+
+- [整站 Luau 入口](https://raw.githubusercontent.com/LingHeChen/louvre-prisme/main/examples/prisme/src/web/main.luau) · [分类、搜索和代码抽屉](https://raw.githubusercontent.com/LingHeChen/louvre-prisme/main/examples/prisme/src/web/collection.luau) · [项目配置](https://raw.githubusercontent.com/LingHeChen/louvre-prisme/main/examples/prisme/louvre.toml)
+- 在消费项目中运行 `louvre dev . --web`，用 `louvre build . --web` 导出静态目录，或用 `louvre build . --web --single-file -o app.html` 打包离线版。
+- 从当前仓库运行 `louvre sync examples/prisme --locked --offline` 和 `louvre build examples/prisme --web` 可重建整站。浏览器使用 Louvre 的 Luau Worker、DOM 和 SVG。需要桌面系统能力时拆分 `[web].entry`。
+- [Web 使用手册](https://raw.githubusercontent.com/LingHeChen/louvre-ui/v0.6.0/docs/WEB.md)
 
 ## 应用示例
 

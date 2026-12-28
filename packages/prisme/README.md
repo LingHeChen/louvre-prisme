@@ -6,7 +6,7 @@
 
 ## 安装
 
-准备好 [Louvre CLI 0.5.0](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.5.0)。从 GitHub 固定版本安装。已有项目只需运行最后一行。
+准备好 [Louvre CLI 0.6.0](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.6.0)。从 GitHub 固定版本安装。已有项目只需运行最后一行。
 
 ```sh
 louvre new prisme-demo
@@ -16,7 +16,7 @@ louvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --source
 
 只下载 GitHub 发行包时，把 `--source` 换成 `--prebuilt`。如果已有 [组件包文件](https://github.com/LingHeChen/louvre-prisme/releases/download/v0.2.1/prisme-0.2.1.lvpk)，把它放在项目根目录，改用 `louvre add prisme --path ./prisme-0.2.1.lvpk`。`--path` 按项目目录解析。在团队项目里保留 `louvre.toml`、`louvre.lock` 及对应依赖来源。
 
-把 `src/main.luau` 替换为下面的入口，运行 `louvre dev .`。
+把 `src/main.luau` 替换为下面的入口。桌面预览用 `louvre dev .`，浏览器预览用 `louvre dev . --web`。运行 `louvre build . --web` 生成静态站点，或用 `louvre build . --web --single-file` 导出可离线打开的 `dist/web.html`。
 
 ```luau
 --!strict

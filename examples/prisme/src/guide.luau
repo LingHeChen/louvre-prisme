@@ -74,7 +74,7 @@ return function(w:number):ui.Node
     })
     return M.column(w,0,{
         M.v(if wide then 30 else 20),
-        panel.heading(w,"快速开始","Prisme 0.2.1    /    Louvre UI 0.5.0    /    MITNC-1.0"),
+        panel.heading(w,"快速开始","Prisme 0.2.1    /    Louvre UI 0.6.0    /    MITNC-1.0"),
         M.v(25),
         ui.Row{gap=gap,style={width=w,wrap=true},guide,help(side)},
         M.v(36),

@@ -4,7 +4,7 @@ entry = "src/main.luau"
 name = "Prisme"
 version = "0.2.1"
 identifier = "org.louvre-ui.prisme"
-assets = ["assets/outremer.png", "assets/grenat.png", "assets/malachite.png", "assets/prisme.svg", "assets/prisme-inverse.svg"]
+assets = ["assets/outremer.webp", "assets/grenat.webp", "assets/malachite.webp", "assets/prisme.svg", "assets/prisme-inverse.svg"]
 
 [dependencies]
 prisme = { path = "../../packages/prisme" }
@@ -17,3 +17,19 @@ start = "louvre run ."
 dev = "louvre dev ."
 check = "louvre check ."
 build = "louvre build ."
+preview = ["louvre", "dev", ".", "--web"]
+web = ["louvre", "build", ".", "--web", "--force"]
+book = ["louvre", "build", ".", "--web", "--single-file", "--force"]
+
+[web]
+entry = "src/web/main.luau"
+lang = "zh-CN"
+title = "Prisme · Louvre UI 组件图录"
+description = "为 Louvre UI 打造的 60 个 Luau 组件。在线试用、切换配色、复制脚本，或下载离线组件包。"
+icon = "Prisme.svg"
+assets = ["public/studio.png"]
+
+[web.files]
+"Prisme.md" = "public/Prisme.md"
+"llms.txt" = "public/llms.txt"
+"prisme-0.2.1.lvpk" = "@pkg/prisme"

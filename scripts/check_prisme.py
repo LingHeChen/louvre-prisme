@@ -40,7 +40,7 @@ def recipes():
 
 
 def metadata(recipes):
-    source = (APP / "src/collection.luau").read_text(encoding="utf-8")
+    source = (APP / "src/catalog.luau").read_text(encoding="utf-8")
     found = re.findall(r'\{key="(\w+)", title="([^"]+)", group=(\d+),\s*'
                        r'description="([^"]+)", props="([^"]+)"\}', source)
     if [item[0] for item in found] != list(recipes):
@@ -53,7 +53,7 @@ def intro():
     lock = (APP / "louvre.lock").read_text(encoding="utf-8")
     digest = re.search(r'(?m)^sha256 = "([a-f0-9]{64})"$', lock)[1]
     repo = f"https://github.com/{REPO}/tree/v{VERSION}"
-    return f"""# Prisme {VERSION} · Louvre UI 0.5.0
+    return f"""# Prisme {VERSION} · Louvre UI 0.6.0
 
 用 Louvre CLI 从 GitHub 版本标签安装这套纯 Luau 组件。已有项目只需最后一行。
 
@@ -77,7 +77,7 @@ louvre add prisme --path ../{ARCHIVE}
 
 - 每个交互控件使用稳定、唯一的 `id`。在渲染外创建 `ui.state` 并作为 `model` 传入，计算值用 `ui.binding`。在事件中写状态。
 - `P.theme` 启用主题，`P.palette` 只读查色。主色有 `outremer`、`grenat`、`malachite`，模式有 `light` 和 `dark`。
-- 自适应组件读取容器的逻辑宽度。扣除宿主提供的安全区后，默认在 600 和 960 处切换布局。移动预览使用同一份 Luau，当前 CLI 仅打包桌面应用。
+- 自适应组件读取容器的逻辑宽度。扣除宿主提供的安全区后，默认在 600 和 960 处切换布局。移动预览使用同一份 Luau，运行 `louvre build . --web` 导出静态站点。
 - 核心包无外部依赖。需要表单校验、数据表、查询或历史记录时，参考 [Studio]({repo}/examples/studio) 的可选集成。
 - [完整类型]({repo}/packages/prisme/types.luau) · [移动导览]({repo}/examples/pocket/src/main.luau) · [使用约定]({repo}/packages/prisme) · [MITNC-1.0]({repo}/LICENSE)
 
@@ -112,8 +112,38 @@ def generate(write):
         reference.write_text(article, encoding="utf-8")
     elif reference.read_text(encoding="utf-8") != article:
         raise ValueError("Refresh docs/COMPONENTS.md with scripts/check_prisme.py --write")
+    web_resources(write)
     print(f"{len(result)} recipes match the Prisme exports and handbook")
     return result
+
+
+def web_resources(write):
+    """Keep the gallery self-contained for louvre build, even in a source kit."""
+    pocket = (ROOT / "examples/pocket/src/main.luau").read_text(encoding="utf-8")
+    body, sep, _ = pocket.partition("-- Desktop host")
+    if not sep or "]==]" in pocket:
+        raise ValueError("Check the Pocket module boundary")
+    lock = (APP / "louvre.lock").read_text(encoding="utf-8")
+    digest = re.search(r'(?m)^sha256 = "([a-f0-9]{64})"$', lock)[1]
+    info = dict(version=VERSION, digest=digest, repo=REPO, install=INSTALL, prebuilt=PREBUILT,
+                archive=ARCHIVE, intro=intro(), source=pocket)
+    data = body.rstrip() + "\n\nreturn {\n    pocket=pocket,\n"
+    for name, text in info.items():
+        data += f"    {name}=[==[{text}]==],\n"
+    data = data.replace("--!strict", "--!strict\n-- Generated from Pocket and the lockfile by scripts/check_prisme.py --write.", 1)
+    assets = {
+        "src/web/resources.luau": (data + "}\n").encode("utf-8"),
+        "public/Prisme.md": (ROOT / "docs/COMPONENTS.md").read_bytes(),
+        "public/llms.txt": (ROOT / "llms.txt").read_bytes(),
+        "public/studio.png": (ROOT / "docs/prisme/studio.png").read_bytes(),
+    }
+    for path, content in assets.items():
+        target = APP / path
+        if write:
+            target.parent.mkdir(exist_ok=True, parents=True)
+            target.write_bytes(content)
+        elif not target.is_file() or target.read_bytes() != content:
+            raise ValueError(f"Refresh {path} with scripts/check_prisme.py --write")
 
 
 def script_frames():
@@ -161,6 +191,19 @@ def verify(cli, inspect_cli, examples, types, require_replay, work, ecosystem, g
     shutil.copytree(PACKAGE, package, ignore=shutil.ignore_patterns(".louvre", "dist", ".DS_Store"))
     louvre("sync", app, "--locked", "--offline")
     print("Gallery:", check(app).strip())
+    print("Web:", louvre("check", app, "--web", *(["--types"] if types else [])).strip())
+    louvre("build", app, "--web", "-o", work / "web")
+    louvre("build", app, "--web", "--single-file", "-o", work / "Prisme.html")
+    # A same-named project directory would shadow "run web". Exercise both
+    # aliases from the project directory and compare the actual output bytes.
+    for command in ("web", "book"):
+        louvre("run", command, cwd=app)
+    direct = work / "web"
+    named = app / "dist/web"
+    if ((work / "Prisme.html").read_bytes() != (app / "dist/web.html").read_bytes()
+            or {p.name: p.read_bytes() for p in direct.iterdir()} != {p.name: p.read_bytes() for p in named.iterdir()}):
+        raise ValueError("Project scripts and direct Web builds differ")
+    print("Web scripts: run web and run book match direct exports")
     demos = {"pocket": "tour"}
     if ecosystem:
         demos["studio"] = "flow"
@@ -242,13 +285,16 @@ def verify(cli, inspect_cli, examples, types, require_replay, work, ecosystem, g
             main.write_text(pre % ("outremer", "light") + examples["Stepper"] + post, encoding="utf-8")
             print(f"GitHub {mode} starter:", check(consumer).strip())
             louvre("build", ".", cwd=consumer)
-            print(f"GitHub {mode} build passed ({digest[:12]})")
+            louvre("build", ".", "--web", cwd=consumer)
+            louvre("build", ".", "--web", "--single-file", cwd=consumer)
+            print(f"GitHub {mode} desktop, Web and offline builds passed ({digest[:12]})")
     palettes = [(scheme, mode) for scheme in ("outremer", "grenat", "malachite") for mode in ("light", "dark")]
     for index, (name, body) in enumerate(examples.items()):
         script = (pre % palettes[index % len(palettes)]) + body + post
         entry.write_text(script, encoding="utf-8")
         try:
             check(project)
+            louvre("check", project, "--web")
         except RuntimeError as error:
             raise ValueError(f"Cannot run the copied {name} sample\n{script}") from error
     print(f"Checked {len(examples)} standalone entry points from the local archive")

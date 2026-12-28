@@ -4,7 +4,7 @@
 
 ## 安装到自己的项目
 
-在项目目录中用 [Louvre CLI 0.5.0](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.5.0) 从 GitHub 按标签安装。
+在项目目录中用 [Louvre CLI 0.6.0](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.6.0) 从 GitHub 按标签安装。
 
 ```sh
 louvre add prisme --github LingHeChen/louvre-prisme@v0.2.1 --source
@@ -61,15 +61,15 @@ python3 scripts/check_prisme.py
 
 检查会新建临时项目，验证所有导出均有示例、展示目录与示例顺序一致、离线包与锁文件摘要一致，并分别运行组件测试和每个完整入口。`--types` 需要 `luau-analyze` 可执行文件，可以用 `LUAU_ANALYZE` 指定路径。`--ecosystem` 会额外同步并验证 Studio 的九个 GitHub 依赖。
 
-发布后可在主分支运行 `python3 scripts/check_prisme.py --github --types`。脚本使用图录里的两条 GitHub 安装命令分别创建临时项目，先核对包摘要，再做缓存内离线同步、移除缓存后的联网恢复、重复离线同步、类型检查和桌面构建。
+发布后可在主分支运行 `python3 scripts/check_prisme.py --github --types`。脚本使用图录里的两条 GitHub 安装命令分别创建临时项目，先核对包摘要，再做缓存内离线同步、移除缓存后的联网恢复、重复离线同步、类型检查和桌面、Web 站点、离线 HTML 三种构建。
 
-事件回放使用支持 `inspect --replay` 的 [Louvre 开发版](https://github.com/LingHeChen/louvre-ui/tree/eef51567e61776b862014e34b37a7a35bf517003)，可用 `--inspect-cli` 单独指定。没有相应能力的 0.5.0 会跳过事件回放。严格验证时运行以下命令，并把 `LOUVRE_INSPECT` 设为开发版 CLI 路径。
+Louvre CLI 0.6.0 带有 `inspect --replay`。严格验证会额外检查 Web 入口并导出两种站点格式。
 
 ```sh
-python3 scripts/check_prisme.py --types --ecosystem --inspect-cli "$LOUVRE_INSPECT" --require-replay
+python3 scripts/check_prisme.py --types --ecosystem --require-replay
 ```
 
-事件覆盖布局断点、越界、重复选项、闰年、跨午夜、标签去重、编辑保存与取消、键盘退格、预约、展厅切页、工作台撤销重做和查询。开发版跑原生表格事件，0.5.0 跑分页列表。单独的桌面截图只用于视觉核对。
+事件覆盖布局断点、越界、重复选项、闰年、跨午夜、标签去重、编辑保存与取消、键盘退格、预约、展厅切页、工作台撤销重做和查询。0.6.0 在工作台中验证原生表格事件。单独的桌面截图只用于视觉核对。
 
 ## 在网页图录里试用组件
 
@@ -82,31 +82,44 @@ python3 scripts/check_prisme.py --types --ecosystem --inspect-cli "$LOUVRE_INSPE
 | 下拉选择 | 上下方向键展开并移动焦点，回车选定，Esc 收起。方向键跳过禁用项。 |
 | 代码抽屉 | 在抽屉工具栏按左右方向键切换组件。Esc 关闭，浏览器的后退和前进也可返回图录与详情。 |
 
-网页给整个搜索框绘制焦点边框。Louvre 0.5.0 的 GPUI 输入控件独立处理焦点，原生搜索框保持一条外边框，用主题色光标和选区指示输入状态。
+网页给整个搜索框绘制焦点边框。Louvre 0.6.0 的 GPUI 输入控件独立处理焦点，原生搜索框保持一条外边框，用主题色光标和选区指示输入状态。
 
 ## 构建离线网页和发行文件
 
+展厅的三张作品使用原始分辨率的 WebP，网页只请求当前配色的作品，离线 HTML 嵌入全部配色。桌面和浏览器共用这些文件，安装 Prisme 组件包不会带入图片。主仓库保留 PNG 原件。需要替换作品时，用 `cwebp -m 6 -sharp_yuv -q 95 outremer.png -o outremer.webp` 等命令生成发行资源，常规打包无需安装图片工具。
+
+[Web 入口](../examples/prisme/src/web/main.luau) 组合展厅、图录、移动导览、设计规范、使用指南、通知与详情抽屉。组件定义在 [samples.luau](../examples/prisme/src/samples.luau)。浏览器和桌面端共用组件与状态，Web 目标在 Worker 中执行 Luau，DOM 和 SVG 负责显示和输入。[项目配置](../examples/prisme/louvre.toml) 中的 `[web]` 声明页面入口、元数据、图片和下载文件。
+
 ```sh
-python3 scripts/build_prisme_reference.py -o target/Prisme.html
-python3 scripts/build_prisme_reference.py --site target/prisme-site
-python3 scripts/package_prisme.py --book
+louvre sync examples/prisme --locked --offline
+louvre check examples/prisme --web
+louvre dev examples/prisme --web
 ```
 
-第二条命令生成适合 HTTP 静态托管的独立目录，图片、组件包和运行时分开缓存。可以用 `python3 -m http.server --bind 127.0.0.1 --directory target/prisme-site` 在本机验证。要直接用文件管理器打开图录，请使用第一条命令生成的单文件版。
+开发预览用 Ctrl+C 退出。下面的两条导出命令可以分别执行，静态站点适合部署到任意子目录，离线文件可以直接双击。
 
-打包脚本默认输出到 `dist/prisme`，已有同名文件时可用 `-o` 指向新目录。输出包括桌面应用、组件包、源码套件、`Prisme.html` 和 `Prisme.md`。macOS 构建将本机应用作临时签名，并检查内嵌入口。该签名仅适合本地验证，不包含 Developer ID 或公证。
+```sh
+louvre build examples/prisme --web -o target/prisme-site
+louvre build examples/prisme --web --single-file -o target/Prisme.html
+```
 
-首次构建网页会从公开来源读取 [Louvre UI 固定提交](https://github.com/LingHeChen/louvre-ui/tree/eef51567e61776b862014e34b37a7a35bf517003) 与 [Luau Web 1.5.1](https://www.npmjs.com/package/luau-web/v/1.5.1)。[构建器](../scripts/prisme_runtime.py)验证所用文件的 SHA-256，缓存到 `target/docs-deps`。生成的单文件手册可以离线打开。页面在 Web Worker 里运行内嵌的 Luau 示例，交互后只传回有变化的预览。网页和桌面端的输入法、字体、焦点和动画细节可能不同。
+在 `examples/prisme` 目录中，`louvre run preview` 启动开发服务器，`louvre run web` 和 `louvre run book` 分别更新项目自己的 `dist/web/` 和 `dist/web.html`。`public/` 内的下载文件和展示图片在 `louvre.toml` 中逐项声明。
+
+本站还将同一次构建的 [单文件图录](https://linghechen.github.io/louvre-prisme/Prisme.html) 放在发布目录的入口旁。更新站点时，先生成两个产物，再将 `target/Prisme.html` 和 `target/prisme-site/` 内的全部文件一同复制到托管目录。框架官网提供了直接下载链接。
+
+预编译 CLI 自带 Web 渲染器，构建无需下载外部运行时。源码包中已包含需要的示例文本和图片。维护者修改组件示例、Pocket、介绍或文档后，执行 `python3 scripts/check_prisme.py --write` 同步源码片段和可下载资料，提交生成结果。`scripts/build_prisme_reference.py` 是原命令的兼容入口，直接调用上述 CLI。
+
+`python3 scripts/package_prisme.py --book` 会把桌面应用、组件包、源码套件、`Prisme.html` 和 `Prisme.md` 放入 `dist/prisme`。已有同名文件时用 `-o` 指向新目录。macOS 本地应用使用临时签名，没有 Developer ID 或公证。
 
 如需在本地检查网页，先在独立 Python 环境中安装 Playwright 及对应的浏览器。
 
 ```sh
 python3 -m pip install playwright
 python3 -m playwright install chromium webkit firefox
-python3 scripts/check_prisme_reference.py --browser chromium --browser webkit --browser firefox
+python3 scripts/check_prisme_reference.py target/Prisme.html --browser chromium --browser webkit --browser firefox --verify-exports louvre
 ```
 
-单文件测试阻断外部网络请求。使用 `--site-url http://127.0.0.1:8000/` 也能检查托管版本，此时只允许加载站点目录内的资源，并检查未选中的主题图片是否延迟下载。两种测试都覆盖 320 至 1512 像素的 16 种宽度、搜索框焦点与清空、键盘导航、组件直达链接、主题保持、三种安装命令、60 个源码面板和 5 项下载。Chromium 另外通过浏览器的 IME 接口验证组合输入与提交。复制测试通过模拟剪贴板核对文本。组件源代码、主题和离线包会再与仓库文件逐项比对。
+单文件测试阻断外部网络请求。使用 `--site-url http://127.0.0.1:8000/` 也能检查托管版本，此时只允许加载站点目录内的资源，并检查未选中的主题图片是否延迟下载。两种测试都覆盖 320 至 1512 像素的 16 种宽度、搜索框焦点与清空、键盘导航、组件直达链接、主题保持、三种安装命令、60 个源码面板和 5 项下载。浏览器还会复用桌面端 `controls.json` 和 `extended.json` 的组件测试。将展厅的「打开示例」操作映射为定位卡片，复查 225 步交互与断言，覆盖日期边界、表单校验、命令选择和主题切换。Chromium 另外通过浏览器的 IME 接口验证组合输入与提交。复制测试通过模拟剪贴板核对文本。组件源代码、主题和离线包会再与仓库文件逐项比对。加上 `--verify-exports louvre` 会在临时项目中安装实际下载的离线包，把下载手册中的 60 段脚本和 Pocket 分别构建成 HTML，再用选定的浏览器逐个打开。
 
 ## iOS 验证边界
 
@@ -120,4 +133,4 @@ python3 scripts/check_prisme_ios.py dist/prisme/Prisme.html --model iPhone-SE-3r
 
 iPhone 17 覆盖竖屏、横屏和恢复，iPad mini 覆盖宽栏、390 点窄栏和恢复。测试在 WKWebView 中触发页面交互，检查搜索框聚焦与清除，以及布局切换前后的收藏、时间和主题，记录安全区、按钮目标和截图。iPad 的窄栏由宿主缩小网页容器模拟。输出位于 `target/ios-prisme`。用 main 分支的脚本检查已发布的 HTML 时，截图前还会等到页面在吸顶栏下方连续稳定，避免冷启动的异步滚动影响截图。
 
-当前范围包含安全区处理、最低 44 点的移动导览按钮、短屏滚动和明暗主题。Louvre UI 0.5.0 尚无原生 iOS 宿主或 IPA 构建目标。系统动态字体、VoiceOver、手势返回、系统弹层和真机触控仍待验证。
+当前范围包含安全区处理、最低 44 点的移动导览按钮、短屏滚动和明暗主题。Louvre UI 0.6.0 尚无原生 iOS 宿主或 IPA 构建目标。系统动态字体、VoiceOver、手势返回、系统弹层和真机触控仍待验证。

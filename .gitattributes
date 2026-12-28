@@ -1,0 +1,11 @@
+# Keep Luau package digests and generated handbook bytes stable on Windows.
+*.luau text eol=lf
+*.toml text eol=lf
+louvre.lock text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.svg text eol=lf
+LICENSE text eol=lf
+*.png binary
+*.webp binary
+*.lvpk binary

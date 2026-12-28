@@ -5,6 +5,7 @@ local ui = require("ui")
 local P = require("prisme")
 local clipboard = require("clipboard")
 local timer = require("timer")
+local event = require("event")
 local M = {} :: any
 M.width = ui.state(1240)
 M.height = ui.state(822)
@@ -84,9 +85,14 @@ function M.go(page:string)
 end
 
 local hide=timer.debounce(2100,function() M.feedback:set("") end)
-function M.toast(s:string)
+-- Notifications outlive individual tiles. Own the debounce task in the
+-- shared app scope so another tile can safely replace it.
+event.on("prisme.feedback",function(s)
     M.feedback:set(s)
     hide()
+end)
+function M.toast(s:string)
+    event.emit("prisme.feedback",s)
 end
 function M.copy(s:string)
     async(function()
@@ -145,7 +151,7 @@ function M.colors(prefix:string,paper:string?,size:number?):ui.Node
 end
 function M.image(width:number, height:number?):ui.Node
     return ui.Image{
-        src=ui.binding(function() return "assets/"..M.scheme:get()..".png" end),
+        src=ui.binding(function() return "assets/"..M.scheme:get()..".webp" end),
         label=ui.binding(function() return M.plate:get().detail end),
         style={width=width,height=height or math.floor(width/2)},
     }
